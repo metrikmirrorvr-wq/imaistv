@@ -1,0 +1,145 @@
+{
+  "_nota": "Lista de fontes da IMAIS.TV. Para acrescentar uma fonte, copie um bloco e mude os campos. 'ativa': false desliga sem apagar.",
+  "maxIdadeDias": 7,
+  "maxNoticias": 120,
+  "resumoMaxCaracteres": 240,
+  "fontes": [
+    {
+      "id": "dtm",
+      "nome": "Diário de Trás-os-Montes",
+      "tipo": "rss",
+      "url": "https://www.diariodetrasosmontes.com/feed/rss.xml",
+      "site": "https://www.diariodetrasosmontes.com",
+      "regional": true,
+      "ativa": true
+    },
+    {
+      "id": "voz",
+      "nome": "A Voz de Trás-os-Montes",
+      "tipo": "rss",
+      "url": "https://www.avozdetrasosmontes.pt/feed/",
+      "site": "https://www.avozdetrasosmontes.pt",
+      "regional": true,
+      "ativa": true,
+      "limpar": [
+        "^VTM\\s+"
+      ]
+    },
+    {
+      "id": "gn-vilareal",
+      "nome": "Google Notícias · Vila Real",
+      "tipo": "gnews",
+      "consulta": "\"Vila Real\" -\"Santo António\" when:3d",
+      "ativa": true
+    },
+    {
+      "id": "gn-douro-sul",
+      "nome": "Google Notícias · Régua, Lamego, Alijó, Sabrosa",
+      "tipo": "gnews",
+      "consulta": "(\"Peso da Régua\" OR Lamego OR Alijó OR Sabrosa OR \"Mesão Frio\" OR \"Santa Marta de Penaguião\") when:3d",
+      "ativa": true
+    },
+    {
+      "id": "gn-douro-superior",
+      "nome": "Google Notícias · Douro Superior",
+      "tipo": "gnews",
+      "consulta": "(Tabuaço OR Armamar OR \"São João da Pesqueira\" OR \"Foz Côa\" OR \"Torre de Moncorvo\" OR \"Carrazeda de Ansiães\" OR Murça OR Tarouca) when:7d",
+      "ativa": true
+    },
+    {
+      "id": "gn-vinho-turismo",
+      "nome": "Google Notícias · Vinho e turismo no Douro",
+      "tipo": "gnews",
+      "consulta": "(\"Alto Douro Vinhateiro\" OR \"Douro vinhateiro\" OR \"vinhos do Douro\" OR \"cruzeiros no Douro\" OR \"vindima Douro\") when:7d",
+      "categoria": "DouroAlive",
+      "ativa": true
+    },
+    {
+      "id": "yt-exemplo",
+      "nome": "YouTube · (canal a definir)",
+      "tipo": "youtube",
+      "canalId": "COLOQUE_AQUI_O_ID_DO_CANAL",
+      "_nota": "Vídeos de canais YouTube (ex.: câmaras municipais, UTAD, Turismo do Porto e Norte). O ID começa por UC... e vê-se no endereço do canal.",
+      "ativa": false
+    }
+  ],
+  "regiao": [
+    "Vila Real",
+    "Peso da Régua",
+    "Régua",
+    "Lamego",
+    "Alijó",
+    "Sabrosa",
+    "Mesão Frio",
+    "Santa Marta de Penaguião",
+    "Murça",
+    "Armamar",
+    "Tabuaço",
+    "São João da Pesqueira",
+    "Pesqueira",
+    "Foz Côa",
+    "Torre de Moncorvo",
+    "Moncorvo",
+    "Carrazeda de Ansiães",
+    "Freixo de Espada à Cinta",
+    "Tarouca",
+    "Moimenta da Beira",
+    "Penedono",
+    "Sernancelhe",
+    "Mondim de Basto",
+    "Ribeira de Pena",
+    "Chaves",
+    "Montalegre",
+    "Boticas",
+    "Valpaços",
+    "Vila Pouca de Aguiar",
+    "Pinhão",
+    "Marão",
+    "Douro",
+    "Trás-os-Montes",
+    "UTAD",
+    "Tua",
+    "Côa",
+    "Bragança",
+    "Mogadouro",
+    "Vinhais",
+    "Macedo de Cavaleiros",
+    "Mirandela",
+    "Miranda do Douro",
+    "Vimioso",
+    "Alfândega da Fé",
+    "Vila Flor",
+    "Resende",
+    "Cinfães",
+    "Baião",
+    "Tourém",
+    "Vidago",
+    "Pedras Salgadas"
+  ],
+  "excluir": [
+    "Vila Real de Santo António",
+    "Entre Douro e Minho",
+    "Gonçalo Tabuaço",
+    "Viagem de Lisboa para",
+    "Resultados Atualizados",
+    "horóscopo",
+    "Viúva Lamego",
+    "cearense",
+    "Fares Lopes"
+  ],
+  "excluirDominios": [
+    ".br",
+    ".com.br",
+    "ge.globo.com"
+  ],
+  "aliases": {
+    "Régua": "Peso da Régua",
+    "Pesqueira": "São João da Pesqueira",
+    "Moncorvo": "Torre de Moncorvo",
+    "Foz Côa": "Vila Nova de Foz Côa",
+    "Tourém": "Montalegre",
+    "Vidago": "Chaves",
+    "Pedras Salgadas": "Vila Pouca de Aguiar",
+    "Pinhão": "Alijó"
+  }
+}

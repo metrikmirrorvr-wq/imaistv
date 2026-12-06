@@ -1,0 +1,13 @@
+{
+  "name": "imaistv-agregador",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Recolhe notícias do Douro de várias fontes e gera noticias.json para o site IMAIS.TV",
+  "type": "module",
+  "scripts": {
+    "recolher": "node agregador.mjs",
+    "teste": "node agregador.mjs --fixtures fixtures --saida /tmp/noticias-teste.json"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "fast-xml-parser": "^4.5.0" }
+}
