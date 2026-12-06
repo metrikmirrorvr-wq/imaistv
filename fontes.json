@@ -55,15 +55,6 @@
       "ativa": true
     },
     {
-      "id": "yt-vilatv",
-      "nome": "VilaTV",
-      "tipo": "youtube",
-      "canalId": "UCnCqECKfgon0HhXbk3ezWrA",
-      "regional": true,
-      "maxVideos": 8,
-      "ativa": true
-    },
-    {
       "id": "yt-chaves",
       "nome": "Município de Chaves",
       "tipo": "youtube",
