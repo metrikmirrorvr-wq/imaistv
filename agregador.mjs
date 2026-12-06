@@ -149,6 +149,7 @@ export async function agregar(cfg, agora = new Date()) {
   const regiao = cfg.regiao || [];
   const estado = [];
   const todas = [];
+  const videos = [];
 
   const ativas = cfg.fontes.filter((f) => f.ativa !== false);
   const resultados = await Promise.allSettled(ativas.map(async (f) => lerFeed(await obter(urlDaFonte(f), `${f.id}.xml`))));
@@ -157,6 +158,21 @@ export async function agregar(cfg, agora = new Date()) {
     const f = ativas[k];
     if (r.status === "rejected") { estado.push({ id: f.id, nome: f.nome, ok: false, erro: String(r.reason?.message || r.reason) }); return; }
     let aceites = 0;
+    if (f.tipo === "youtube") { // vídeos vão para o ecrã "Em direto", não para a lista de notícias
+      const limiteV = agora.getTime() - (cfg.maxIdadeVideosDias ?? 30) * 864e5;
+      for (const it of r.value.slice(0, f.maxVideos ?? 8)) {
+        const data = new Date(it.data);
+        if (!it.videoId || isNaN(data) || data.getTime() < limiteV) continue;
+        const titulo = limparHtml(it.titulo).normalize("NFKC");
+        const texto = norm(titulo);
+        if (excluir.some((x) => texto.includes(x))) continue;
+        const local = regiao.filter((l) => l.length > 4).find((l) => temPalavra(texto, l)) || "";
+        videos.push({ id: it.videoId, titulo, canal: f.nome, data: data.toISOString(), regional: !!f.regional, local: (cfg.aliases || {})[local] || local });
+        aceites++;
+      }
+      estado.push({ id: f.id, nome: f.nome, ok: true, recebidas: r.value.length, aceites });
+      return;
+    }
     for (const it of r.value) {
       let titulo = limparHtml(it.titulo);
       let fonte = limparHtml(it.fonteNome).replace(/^\|\s*/, "") || f.nome;
@@ -209,7 +225,9 @@ export async function agregar(cfg, agora = new Date()) {
 
   const porCategoria = {};
   for (const n of noticias) porCategoria[n.categoria] = (porCategoria[n.categoria] || 0) + 1;
-  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, fontes: estado, noticias };
+  // Ordem do ecrã: canais regionais e vídeos que falam da região primeiro, depois os nacionais; dentro de cada grupo, os mais recentes
+  videos.sort((a, b) => ((b.regional || !!b.local) - (a.regional || !!a.local)) || b.data.localeCompare(a.data));
+  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, fontes: estado, noticias, videos: videos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i).slice(0, cfg.maxVideos ?? 30) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -219,6 +237,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await mkdir(dirname(SAIDA), { recursive: true });
   await writeFile(SAIDA, JSON.stringify(out, null, 1));
   for (const f of out.fontes) console.log(f.ok ? `✓ ${f.nome}: ${f.aceites}/${f.recebidas}` : `✗ ${f.nome}: ${f.erro}`);
-  console.log(`→ ${out.total} notícias em ${SAIDA}`, out.porCategoria);
+  console.log(`→ ${out.total} notícias e ${out.videos.length} vídeos em ${SAIDA}`, out.porCategoria);
   if (out.fontes.every((f) => !f.ok)) process.exit(1);
 }

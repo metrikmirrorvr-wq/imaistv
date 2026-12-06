@@ -55,12 +55,40 @@
       "ativa": true
     },
     {
-      "id": "yt-exemplo",
-      "nome": "YouTube · (canal a definir)",
+      "id": "yt-vilatv",
+      "nome": "VilaTV",
       "tipo": "youtube",
-      "canalId": "COLOQUE_AQUI_O_ID_DO_CANAL",
-      "_nota": "Vídeos de canais YouTube (ex.: câmaras municipais, UTAD, Turismo do Porto e Norte). O ID começa por UC... e vê-se no endereço do canal.",
-      "ativa": false
+      "canalId": "UCnCqECKfgon0HhXbk3ezWrA",
+      "regional": true,
+      "maxVideos": 8,
+      "ativa": true
+    },
+    {
+      "id": "yt-chaves",
+      "nome": "Município de Chaves",
+      "tipo": "youtube",
+      "canalId": "UCX1zz1Pdc3dyv6ddyE41Phg",
+      "regional": true,
+      "maxVideos": 4,
+      "ativa": true
+    },
+    {
+      "id": "yt-rtp",
+      "nome": "RTP Notícias",
+      "tipo": "youtube",
+      "canalId": "UCIM-wfyv9hg2oEiA81mQc2A",
+      "regional": false,
+      "maxVideos": 8,
+      "ativa": true
+    },
+    {
+      "id": "yt-sic",
+      "nome": "SIC Notícias",
+      "tipo": "youtube",
+      "canalId": "UCimBp0frQrASSsIFERs8vsw",
+      "regional": false,
+      "maxVideos": 8,
+      "ativa": true
     }
   ],
   "regiao": [
@@ -141,5 +169,8 @@
     "Vidago": "Chaves",
     "Pedras Salgadas": "Vila Pouca de Aguiar",
     "Pinhão": "Alijó"
-  }
+  },
+  "_notaYoutube": "Canais YouTube: os vídeos vão para o ecrã 'Em direto' do site. 'regional': true passam primeiro; nos nacionais passam primeiro os que falam da região. O ID do canal começa por UC.",
+  "maxIdadeVideosDias": 30,
+  "maxVideos": 30
 }

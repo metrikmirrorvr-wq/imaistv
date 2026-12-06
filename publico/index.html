@@ -145,6 +145,9 @@ section{padding-block:16px 36px}
 .more{display:flex;justify-content:center;margin-top:18px}
 .credit{font-size:12.5px;color:var(--muted);margin-top:14px;max-width:80ch}
 .empty{color:var(--muted);padding:24px 0}
+.yt{position:absolute;inset:0;display:none;background:#000}.yt.on{display:block}.yt iframe{width:100%;height:100%;border:0;display:block}
+.badge{z-index:2}
+#now-title a{text-decoration:none}#now-title a:hover{text-decoration:underline}
 @media (max-width:520px){.bar .now{flex-basis:100%}}
 </style>
 
@@ -169,7 +172,8 @@ section{padding-block:16px 36px}
     <div class="player-col">
       <div class="player">
         <canvas id="screen" width="960" height="540" aria-label="Emissão em direto (pré-visualização)"></canvas>
-        <div class="badge">EM DIRETO</div>
+        <div class="yt" id="yt"></div>
+        <div class="badge" id="badge">EM DIRETO</div>
       </div>
       <div class="bar">
         <div class="now">
@@ -177,6 +181,7 @@ section{padding-block:16px 36px}
           <h2 id="now-title">IMAIS.TV</h2>
         </div>
         <button class="btn" id="play" type="button">Ver em direto</button>
+        <button class="btn ghost" id="next" type="button" hidden>Seguinte</button>
         <button class="btn ghost" id="share" type="button">Copiar link</button>
       </div>
     </div>
@@ -280,8 +285,9 @@ function render(){
     ul.appendChild(li);
   });
   const c=PROGS[cur],nx=PROGS[(cur+1)%PROGS.length];
+  if(!window.__tv){
   document.getElementById("now-title").textContent=c[1];
-  document.getElementById("now-time").textContent=`A dar agora · a seguir ${nx[0]} ${nx[1]}`;
+  document.getElementById("now-time").textContent=`A dar agora · a seguir ${nx[0]} ${nx[1]}`;}
   window.__now=c[1];
 }
 render();setInterval(render,30000);
@@ -349,7 +355,7 @@ function frame(t){
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
 
-document.getElementById("play").onclick=e=>{e.target.textContent="A ligar à emissão…";setTimeout(()=>e.target.textContent="Ver em direto",1600)};
+document.getElementById("play").onclick=e=>{if(window.__tv){window.__tv.som();return}e.target.textContent="A ligar à emissão…";setTimeout(()=>e.target.textContent="Ver em direto",1600)};
 document.getElementById("share").onclick=e=>{
   const done=()=>{e.target.textContent="Link copiado";setTimeout(()=>e.target.textContent="Copiar link",1600)};
   navigator.clipboard?.writeText("https://imaistv.pt").then(done,()=>{e.target.textContent="imaistv.pt"});
@@ -398,7 +404,7 @@ function desenhar(){
   if(tk){const t=dados.noticias.slice(0,10);tk.innerHTML=t.map(n=>`<a href="${esc(seguro(n.link))}" target="_blank" rel="noopener nofollow">${esc(n.titulo)}<i>${esc(n.fonte)}</i></a>`).join("");tk.style.setProperty("--dur",Math.max(40,t.length*9)+"s")}
 }
 async function carregar(){
-  try{const r=await fetch("noticias.json",{cache:"no-store"});if(!r.ok)throw 0;dados=await r.json()}
+  try{const r=await fetch("noticias.json",{cache:"no-store"});if(!r.ok)throw 0;dados=await r.json();window.__noticias=dados;window.dispatchEvent(new Event("noticias"))}
   catch{if(!dados){const s=document.getElementById("noticias-snapshot");if(s)dados=JSON.parse(s.textContent)}}
   desenhar();
 }
@@ -406,4 +412,46 @@ document.getElementById("news-local").onchange=e=>{local=e.target.value;mostrar=
 document.getElementById("news-more").onclick=()=>{mostrar+=POR_PAGINA;desenhar()};
 carregar();setInterval(carregar,10*60*1000);setInterval(desenhar,60*1000);
 })();
+</script>
+<script>
+// ---- Ecrã "Em direto": passa em sequência os vídeos mais recentes dos canais de YouTube escolhidos ----
+// Usa o leitor oficial do YouTube (os vídeos ficam com o nome e o link do canal que os publicou).
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lista=[],i=0,player=null,mudo=true,falhas=0;
+const $=id=>document.getElementById(id);
+function info(){
+  const v=lista[i];if(!v)return;
+  $("now-title").innerHTML=`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${esc(v.titulo)}</a>`;
+  const dt=new Date(v.data).toLocaleDateString("pt-PT",{day:"numeric",month:"short"});
+  $("now-time").textContent=`No ar · ${v.canal} · ${dt} · vídeo ${i+1} de ${lista.length}`;
+}
+function tocar(k){
+  if(!lista.length)return;
+  i=(k+lista.length)%lista.length;info();
+  player.loadVideoById(lista[i].id);
+}
+function seguinte(){
+  if(i+1>=lista.length&&window.__noticias?.videos?.length)lista=window.__noticias.videos.slice();
+  tocar(i+1);
+}
+function arrancar(){
+  const vs=window.__noticias?.videos||[];
+  if(window.__tv||!vs.length)return;
+  lista=vs.slice();
+  window.__tv={som(){if(!player)return;mudo=!mudo;mudo?player.mute():(player.unMute(),player.playVideo());$("play").textContent=mudo?"Ligar som":"Tirar som"}};
+  $("yt").classList.add("on");$("badge").textContent="NO AR";
+  $("play").textContent="Ligar som";$("next").hidden=false;$("next").onclick=seguinte;
+  info();
+  const go=()=>{player=new YT.Player("yt-frame",{videoId:lista[0].id,host:"https://www.youtube-nocookie.com",
+    playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1},
+    events:{onReady:e=>{e.target.mute();e.target.playVideo()},
+      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)seguinte();if(e.data===YT.PlayerState.PLAYING)falhas=0},
+      onError:()=>{if(++falhas<lista.length)seguinte()}}})};
+  $("yt").innerHTML='<div id="yt-frame"></div>';
+  if(window.YT?.Player)go();else{window.onYouTubeIframeAPIReady=go;const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";document.head.appendChild(t)}
+}
+window.addEventListener("noticias",arrancar);
+if(window.__noticias)arrancar();
+}
 </script>
