@@ -56,6 +56,20 @@ nav a.on{background:#00d7e5;color:#071628}
 .btn{font:600 14px var(--body);border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--brand);color:#fff}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .player-col{min-width:0}
+/* Espaço de publicidade por baixo do vídeo: vários anúncios a passar */
+.pub{position:relative;margin-top:16px;aspect-ratio:4/1;min-height:120px;border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.pub-faixa{display:flex;height:100%;transition:transform .7s ease}
+@media (prefers-reduced-motion:reduce){.pub-faixa{transition:none}}
+.pub-faixa>a{flex:0 0 100%;height:100%;display:flex;align-items:center;gap:24px;padding:18px 28px;text-decoration:none;color:#fff;position:relative}
+.pub-faixa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pub-faixa b{font-family:var(--display);font-size:clamp(18px,2.6vw,30px);line-height:1.05;display:block;letter-spacing:-.01em}
+.pub-faixa span{display:block;margin-top:6px;font-size:14px;opacity:.9;max-width:46ch}
+.pub-faixa i{margin-left:auto;flex:none;font:600 14px var(--body);font-style:normal;background:#fff;color:#071628;border-radius:999px;padding:10px 18px}
+@media (max-width:560px){.pub-faixa i{display:none}.pub-faixa>a{padding:14px 18px}}
+.pub-tag{position:absolute;top:8px;right:10px;z-index:2;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.pub-pontos{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.pub-pontos button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.45);cursor:pointer}
+.pub-pontos button[aria-current="true"]{background:#fff;width:20px;border-radius:4px}
 
 .guide{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
 .guide h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -233,6 +247,7 @@ section{padding-block:16px 36px}
         <button class="btn ghost" id="next" type="button" hidden>Seguinte</button>
         <button class="btn ghost" id="share" type="button">Copiar link</button>
       </div>
+      <aside class="pub" id="pub" aria-label="Publicidade" aria-roledescription="carrossel"><span class="pub-tag">Publicidade</span><div class="pub-faixa" id="pub-faixa"></div><div class="pub-pontos" id="pub-pontos"></div></aside>
     </div>
     <aside class="guide" id="grelha">
       <h3>Hoje na DouroAlive <span id="today"></span></h3>
@@ -469,6 +484,27 @@ function frame(t){
   if(!still)requestAnimationFrame(frame);
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
+
+// ---- Publicidade: para pôr um anúncio, acrescente uma linha. Imagem recomendada: 1200 × 300 px (4:1).
+// Campos: titulo, texto, botao, link, cor (fundo) e, se houver, imagem (substitui o fundo e o texto).
+const ANUNCIOS=[
+  {titulo:"O seu anúncio aqui",texto:"Chegue a quem vive no Douro e a quem é de cá e está fora.",botao:"Anunciar",link:"#anunciar",cor:"linear-gradient(120deg,#071628,#0a4f68 60%,#00a8b5)"},
+  {titulo:"Patrocine uma rubrica",texto:"Até 4 empresas por programa, ou um patrocinador exclusivo.",botao:"Saber mais",link:"#anunciar",cor:"linear-gradient(120deg,#5a1530,#7a1f3d 55%,#d0446a)"},
+  {titulo:"Fazemos o vídeo da sua empresa",texto:"Reportagens e vídeos para a sua empresa, instituição ou evento.",botao:"Pedir proposta",link:"#anunciar",cor:"linear-gradient(120deg,#3a2600,#6b4a00 55%,#f9b233)"},
+];
+{
+  const faixa=document.getElementById("pub-faixa"),pontos=document.getElementById("pub-pontos"),caixa=document.getElementById("pub");
+  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ok=u=>/^(https?:\/\/|#)/i.test(u||"")?u:"#";
+  faixa.innerHTML=ANUNCIOS.map((a,i)=>{const ext=/^https?:/i.test(a.link||"");return `<a href="${e(ok(a.link))}"${ext?' target="_blank" rel="noopener sponsored"':""} style="background:${e(a.cor||"#071628")}" aria-label="Anúncio ${i+1} de ${ANUNCIOS.length}: ${e(a.titulo)}">${a.imagem?`<img src="${e(a.imagem)}" alt="${e(a.titulo)}">`:`<div><b>${e(a.titulo)}</b><span>${e(a.texto)}</span></div>${a.botao?`<i>${e(a.botao)}</i>`:""}`}</a>`}).join("");
+  let k=0,parado=false;
+  const ir=n=>{k=(n+ANUNCIOS.length)%ANUNCIOS.length;faixa.style.transform=`translateX(-${k*100}%)`;pontos.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",j===k))};
+  pontos.innerHTML=ANUNCIOS.map((a,i)=>`<button type="button" aria-label="Ver anúncio ${i+1}"></button>`).join("");
+  pontos.addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)ir([...pontos.children].indexOf(b))});
+  caixa.addEventListener("mouseenter",()=>parado=true);caixa.addEventListener("mouseleave",()=>parado=false);
+  caixa.addEventListener("focusin",()=>parado=true);caixa.addEventListener("focusout",()=>parado=false);
+  ir(0);if(ANUNCIOS.length>1)setInterval(()=>{if(!parado&&!document.hidden)ir(k+1)},7000);
+}
 
 document.getElementById("play").onclick=e=>{if(window.__tv){window.__tv.som();return}e.target.textContent="A ligar à emissão…";setTimeout(()=>e.target.textContent="Ver em direto",1600)};
 document.getElementById("share").onclick=e=>{
