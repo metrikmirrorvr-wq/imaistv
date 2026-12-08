@@ -23,6 +23,10 @@ O programa que está a dar na grelha **Hoje na DouroAlive** mostra vídeos de no
 - **Temas**: em `fontes.json`, `programasVideo` (palavras de cada programa). Canais com `programas` só aparecem nesses programas (ex.: RTP zigzag só no Kuala). Acidentes e crimes só entram nos jornais.
 - **Pesquisa no YouTube (opcional)**: com uma chave gratuita da YouTube Data API guardada no GitHub como segredo `YOUTUBE_API_KEY`, cada programa passa também a ter resultados de pesquisa (campo `pesquisa`), renovados a cada 5 horas para não passar a quota grátis.
 
+## Noticiário de hora a hora
+A cada hora, aos :02 (8h02, 9h02…), entra na grelha um **noticiário** de 10 minutos, a alternar: horas ímpares **nacional** (RTP Notícias, SIC Notícias, Observador, Euronews), horas pares **regional** (vídeos que falam de um concelho da região, de qualquer canal, mais pesquisas no YouTube). Depois o programa continua. A duração está em `NOTICIARIO_MIN` no `publico/index.html`.
+A pesquisa no YouTube só aceita vídeos em português de Portugal que falem de um concelho da região (a pesquisa geral trazia muito conteúdo brasileiro e de outras línguas).
+
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
 As palavras-chave de cada tema estão no topo de `agregador.mjs` (secção "categorias").
