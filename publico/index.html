@@ -9,18 +9,18 @@
 <style>
 /* Layout: barra branca com o logótipo, emissão em direto ao lado da grelha de hoje, rubricas, videoteca, anunciantes, sobre o projeto. */
 :root{
-  --bg:#f2f6f8; --surface:#ffffff; --ink:#0e223e; --muted:#56656e; --line:#d8e2e7;
-  --brand:#018079; --sun:#f9b233; --sun-ink:#5a3a00; --live:#e0263c; --screen:#0e223e;
+  --bg:#f2f6f8; --surface:#ffffff; --ink:#061424; --muted:#56656e; --line:#d8e2e7;
+  --brand:#007c87; --sun:#f9b233; --sun-ink:#5a3a00; --live:#e0263c; --screen:#061424;
   --display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0a161c; --surface:#11232c; --ink:#e9f2f5; --muted:#9bb0ba; --line:#21404c;
-  --brand:#2bb5a8; --sun:#ffc457; --sun-ink:#2a1a00; --live:#ff4b5f; --screen:#030e13; color-scheme:dark}}
+  --brand:#0aa8b5; --sun:#ffc457; --sun-ink:#2a1a00; --live:#ff4b5f; --screen:#030e13; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0a161c; --surface:#11232c; --ink:#e9f2f5; --muted:#9bb0ba; --line:#21404c;
-  --brand:#2bb5a8; --sun:#ffc457; --sun-ink:#2a1a00; --live:#ff4b5f; --screen:#030e13; color-scheme:dark}
+  --brand:#0aa8b5; --sun:#ffc457; --sun-ink:#2a1a00; --live:#ff4b5f; --screen:#030e13; color-scheme:dark}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
@@ -29,14 +29,14 @@ h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:4px}
 
-/* O logótipo original tem fundo branco, por isso a barra é sempre branca */
-header{background:#fff;color:#0e223e;border-bottom:4px solid #018079}
+/* Logótipo DouroAlive versão escura: a barra usa o mesmo azul-noite do logótipo */
+header{background:#061424;color:#fff;border-bottom:4px solid #01d9e5}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:10px;flex-wrap:wrap}
-.logo img{display:block;height:52px;width:auto}
+.logo img{display:block;height:48px;width:auto}
 nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{text-decoration:none;font-weight:600;padding:8px 12px;border-radius:999px;color:#4a5960}
-nav a:hover{color:#15232b;background:#eef4f7}
-nav a.on{background:#018079;color:#fff}
+nav a{text-decoration:none;font-weight:600;padding:8px 12px;border-radius:999px;color:#c3d1dc}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a.on{background:#01d9e5;color:#061424}
 
 .hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding-block:28px}
 @media (max-width:860px){.hero{grid-template-columns:1fr}}
@@ -114,7 +114,7 @@ section{padding-block:16px 36px}
 .team em{font-style:normal;color:var(--muted);font-size:13px}
 .note{font:500 12px var(--mono);color:var(--muted);text-align:center;padding-block:18px;border-top:1px solid var(--line);margin:0}
 /* ---- Notícias automáticas ---- */
-.ticker{background:var(--ink);color:var(--bg);font-size:14px;overflow:hidden}
+.ticker{background:#0b1f33;color:#e6f2f7;font-size:14px;overflow:hidden}
 .ticker .wrap{display:flex;align-items:center;gap:14px;padding-block:8px;min-width:0}
 .ticker b{flex:none;font:500 11px var(--mono);letter-spacing:.12em;background:var(--live);color:#fff;padding:4px 8px;border-radius:4px}
 .ticker .run{flex:1;min-width:0;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
@@ -167,7 +167,7 @@ section{padding-block:16px 36px}
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#" aria-label="DouroAlive início"><img src="logo-douroalive.png" width="250" height="52" alt="DouroAlive" width="187" height="52"></a>
+    <a class="logo" href="#" aria-label="DouroAlive início"><img src="logo-douroalive-escuro.png" width="256" height="48" alt="DouroAlive" width="187" height="52"></a>
     <nav aria-label="Principal">
       <a class="on" href="#">Em direto</a>
       <a href="#noticias">Notícias</a>
@@ -372,7 +372,7 @@ function frame(t){
   g.fillStyle="rgba(0,0,0,.35)";g.fillRect(0,H-110,W,110);
   g.fillStyle="#fff";g.font="800 44px 'Bricolage Grotesque','Arial Black',sans-serif";g.textBaseline="middle";
   g.fillText(window.__now||"",40,H-66);
-  g.font="500 18px 'JetBrains Mono',monospace";g.fillStyle="#f9b233";g.fillText("DOUROALIVE · TV DO DOURO",42,H-28);
+  g.font="500 18px 'JetBrains Mono',monospace";g.fillStyle="#01d9e5";g.fillText("DOUROALIVE · TV DO DOURO",42,H-28);
   const clk=new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
   g.textAlign="right";g.fillStyle="#fff";g.font="500 26px 'JetBrains Mono',monospace";g.fillText(clk,W-30,44);g.textAlign="left";
   if(!still)requestAnimationFrame(frame);
