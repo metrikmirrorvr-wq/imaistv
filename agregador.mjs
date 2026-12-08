@@ -155,7 +155,7 @@ function intercalar(regionais, nacionais) {
   }
   return out;
 }
-const VERSAO_PESQUISA = 2; // mudar quando as regras de filtragem mudam, para não reaproveitar resultados antigos
+const VERSAO_PESQUISA = 3; // mudar quando as regras de filtragem mudam, para não reaproveitar resultados antigos
 // Sinais de conteúdo brasileiro (a pesquisa do YouTube mistura muito Brasil, mesmo pedindo Portugal)
 const BRASIL = ["brasil", "brasileir*", "lula", "bolsonaro", "stf", "sbt", "globo", "record tv", "r$", "sao paulo", "rio de janeiro", "minas gerais", "bahia", "nordeste", "uol", "cbn", "band"];
 async function pesquisarYoutube(chave, consulta, agora) {
@@ -242,8 +242,9 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
               if (contar(norm(v.titulo), BRASIL) > 0 || excluir.some((x) => v._t.includes(x))) return false;
               if (!p.permitirOcorrencias && contar(norm(v.titulo), SENSIVEIS) > 0) return false;
               if (p.soRegional) return !!v.local; // regional: tem de falar de um concelho da região
-              if (!v._lingua && !v.local) return false; // sem língua indicada, só se falar da região
-              return !termos.length || contar(norm(v.titulo), termos) > 0; // tem de bater com o tema no título
+              // Nos outros programas a pesquisa só acrescenta vídeos da região (o resto vinha com muito ruído: Brasil, música gerada, etc.)
+              if (!v.local) return false;
+              return !termos.length || contar(norm(v.titulo), termos) > 0; // e tem de bater com o tema no título
             })
             .map(({ _t, _desc, _lingua, ...v }) => ({ ...v, regional: !!p.soRegional || !!v.local, pesquisa: true }));
           pesquisadoEm = agora.toISOString(); pesquisas++;
