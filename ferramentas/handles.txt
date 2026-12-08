@@ -1,6 +1,5 @@
-@rtpnoticias @SICNoticias @cnnportugal @portocanal @observador @publico @jornaldenoticias @expresso @dnpt @Renascenca @tsf @euronewspt @noticiasaominuto @sapo @tvi @rtp @sic
-@SNS24 @snsportugal @dgsaude @ministeriodasaude @saudecuf @hospitaldaluz @lusiadas @activa @revistamaxima @vogueportugal @elleportugal @cosmopolitanpt @ncultura @nit
-@abola @record @ojogo @maisfutebol @sporttv @btv @fcporto @sportingcp
-@visitportugal @portoenorte @visitporto @ivdp @revistadevinhos @douroaltovinhateiro @cpcomboios
-@antena3 @antena1 @rtpantena1 @rtpzigzag @zigzagrtp @panda @canalpanda
-@utad @cmvilareal @municipiodevilareal @municipiodelamego @universidadefm @ccdrnorte @turismodoportoenorte
+@observadorpt @PublicoPt @jornalpublico @expressoonline @ExpressoSemanario @JornalDeNoticias @jnpt @jn @radiorenascenca @RenascencaPT @DiariodeNoticias @dn_pt @SICNoticiasPT @sicnoticias.pt @SIC_Noticias @SICTV @SICOficial @agencialusa @LusaAgencia @portocanaltv @PortoCanalTV @noticiasaominutopt
+@SNS24oficial @sns24pt @SNS_Portugal @DGSaudePT @direcaogeraldasaude @activapt @RevistaActiva @nitpt @NiTpt @mulherportuguesa @VogueportugalTV @lux @revistalux @flash @maxima
+@ABOLA @abolatv @abola.pt @recordportugal @Recordpt @ojogopt @ojogo_pt @maisfutebolpt @ligaportugal @SportTVPortugal @canal11 @Canal11pt @fpf @afvilareal @scvilareal
+@portoenorteturismo @PortoeNorte @visitportugalvideos @museudodouro @douromuseu @Douro @visitdouro @cpcomboiosdeportugal
+@diariodetrasosmontes @avozdetrasosmontes @dourotv @DouroTV @nossaradio @radioansiaes @municipiolamego @MunicipioDeLamego @cmlamego @CamaraMunicipalVilaReal @MunicipiodeVilaReal @municipiovilareal @vilareal @municipiopesodaregua @UTADoficial @utadpt @UTAD_oficial @MunicipioChaves @municipiodechaves @MunicipiodeBraganca @rtpnorte @RTPAcores @rtpmadeira @rtpplay @Antena1RTP @rtpantena1oficial @Antena3RTP @radiocomercial @rfm @megahits
