@@ -142,6 +142,94 @@ function mesmaNoticia(a, b) {
   return inter / menor >= 0.5 || interT / Math.min(a._t.size, b._t.size) >= 0.6;
 }
 
+// ---------- vídeos por programa da grelha ----------
+// Cada programa da grelha recebe vídeos de notícias do YouTube sobre o seu tema.
+// Ordem "duas margens": alterna um vídeo regional com um nacional. O site troca o conjunto
+// visível de hora a hora, sempre aos :02 (hora de Lisboa).
+const SENSIVEIS = [...OCORRENCIAS_FORTES, "guerra", "ataque*", "tiroteio", "bombardeamento*", "atentado*", "violacao", "abuso*", "droga*", "trafic*", "suicid*"];
+function intercalar(regionais, nacionais) {
+  const out = [];
+  for (let k = 0; k < Math.max(regionais.length, nacionais.length); k++) {
+    if (regionais[k]) out.push(regionais[k]);
+    if (nacionais[k]) out.push(nacionais[k]);
+  }
+  return out;
+}
+async function pesquisarYoutube(chave, consulta, agora) {
+  const p = new URLSearchParams({
+    part: "snippet", type: "video", q: consulta, maxResults: "12", regionCode: "PT", relevanceLanguage: "pt",
+    safeSearch: "strict", videoEmbeddable: "true", order: "relevance",
+    publishedAfter: new Date(agora.getTime() - 10 * 864e5).toISOString(), key: chave,
+  });
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${p}`);
+  if (!r.ok) throw new Error(`YouTube API HTTP ${r.status}`);
+  const j = await r.json();
+  return (j.items || []).filter((x) => x.id?.videoId).map((x) => ({
+    id: x.id.videoId, titulo: limparHtml(x.snippet.title), canal: limparHtml(x.snippet.channelTitle),
+    data: x.snippet.publishedAt, _desc: limparHtml(x.snippet.description || ""),
+  }));
+}
+async function anteriores(cfg) { // resultados de pesquisas anteriores (poupa a quota diária da API do YouTube)
+  if (FIXTURES || !cfg.siteUrl) return {};
+  try { const r = await fetch(new URL("noticias.json", cfg.siteUrl), { headers: { "User-Agent": UA } }); return r.ok ? (await r.json()).programas || {} : {}; }
+  catch { return {}; }
+}
+export async function videosPorPrograma(cfg, todos, agora, estado = []) {
+  const progs = cfg.programasVideo || {};
+  const regiao = cfg.regiao || [];
+  const chave = process.env.YOUTUBE_API_KEY;
+  const antes = chave ? await anteriores(cfg) : {};
+  const idade = cfg.maxIdadeVideosProgramaDias ?? 10;
+  const max = cfg.maxVideosPorPrograma ?? 12;
+  const out = {};
+  todos = todos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i);
+  let pesquisas = 0, erroApi = "";
+  // vídeos dos canais de notícias (sem "programas"), já sem os sensíveis, para os jornais e para completar
+  const recentes = (v) => Date.parse(v.data) >= agora.getTime() - idade * 864e5;
+  const ordenar = (l) => l.sort((a, b) => b.data.localeCompare(a.data));
+  const ehRegional = (v) => v.regional || !!v.local;
+  for (const [nome, p] of Object.entries(progs)) {
+    const termos = [...(p.termos || []), ...(p.usarRubrica ? (cfg.rubricas || {})[nome] || [] : [])];
+    const candidatos = todos.filter((v) => recentes(v) && (!v._programas || v._programas.includes(nome)));
+    const tema = candidatos.filter((v) => {
+      if (p.soCanais) return v._programas?.includes(nome);
+      if (v._programas?.includes(nome)) return true;
+      if (!termos.length) return !v._programas; // jornais: todas as notícias em vídeo
+      return contar(norm(`${v.titulo} ${v._desc.slice(0, 200)}`), termos) > 0;
+    }).filter((v) => p.permitirOcorrencias || contar(norm(v.titulo), SENSIVEIS) === 0);
+    // Pesquisa no YouTube (só com chave de API): renova cada programa no máximo a cada N horas
+    let pesquisados = [], pesquisadoEm = null;
+    if (chave && p.pesquisa && !erroApi) {
+      const ant = antes[nome];
+      if (ant?.pesquisadoEm && agora - Date.parse(ant.pesquisadoEm) < (cfg.horasEntrePesquisas ?? 5) * 36e5) {
+        pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm;
+      } else {
+        try {
+          pesquisados = (await pesquisarYoutube(chave, p.pesquisa, agora)).filter((v) => contar(norm(v.titulo), SENSIVEIS) === 0 || p.permitirOcorrencias)
+            .map(({ _desc, ...v }) => {
+              const t = norm(`${v.titulo} ${_desc}`);
+              const local = regiao.filter((l) => l.length > 4).find((l) => temPalavra(t, l)) || "";
+              return { ...v, regional: false, local: (cfg.aliases || {})[local] || local, pesquisa: true };
+            });
+          pesquisadoEm = agora.toISOString(); pesquisas++;
+        } catch (e) { erroApi = String(e.message || e); }
+      }
+    }
+    const vistos = new Set();
+    const unicos = [...tema.map(({ _desc, _programas, ...v }) => v), ...pesquisados].filter((v) => !vistos.has(v.id) && vistos.add(v.id));
+    let lista = intercalar(ordenar(unicos.filter(ehRegional)), ordenar(unicos.filter((v) => !ehRegional(v))));
+    const doTema = lista.length;
+    if (!p.semCompletar && lista.length < (cfg.minVideosPorPrograma ?? 4)) { // poucos vídeos do tema: completa com notícias gerais
+      const gerais = todos.filter((v) => recentes(v) && !v._programas && !vistos.has(v.id) && contar(norm(v.titulo), SENSIVEIS) === 0)
+        .map(({ _desc, _programas, ...v }) => ({ ...v, geral: true }));
+      lista = lista.concat(intercalar(ordenar(gerais.filter(ehRegional)), ordenar(gerais.filter((v) => !ehRegional(v)))));
+    }
+    out[nome] = { doTema, videos: lista.slice(0, max), ...(pesquisadoEm ? { pesquisadoEm } : {}) };
+  }
+  if (chave) estado.push({ id: "yt-api", nome: "Pesquisa YouTube", ok: !erroApi, ...(erroApi ? { erro: erroApi } : { aceites: pesquisas, recebidas: pesquisas }) });
+  return out;
+}
+
 // ---------- principal ----------
 export async function agregar(cfg, agora = new Date()) {
   const limiteIdade = agora.getTime() - (cfg.maxIdadeDias ?? 7) * 864e5;
@@ -150,6 +238,7 @@ export async function agregar(cfg, agora = new Date()) {
   const estado = [];
   const todas = [];
   const videos = [];
+  const todosVideos = [];
 
   const ativas = cfg.fontes.filter((f) => f.ativa !== false);
   const resultados = await Promise.allSettled(ativas.map(async (f) => lerFeed(await obter(urlDaFonte(f), `${f.id}.xml`))));
@@ -158,16 +247,20 @@ export async function agregar(cfg, agora = new Date()) {
     const f = ativas[k];
     if (r.status === "rejected") { estado.push({ id: f.id, nome: f.nome, ok: false, erro: String(r.reason?.message || r.reason) }); return; }
     let aceites = 0;
-    if (f.tipo === "youtube") { // vídeos vão para o ecrã "Em direto", não para a lista de notícias
+    if (f.tipo === "youtube") { // vídeos vão para o ecrã "Em direto" e para os programas da grelha, não para a lista de notícias
       const limiteV = agora.getTime() - (cfg.maxIdadeVideosDias ?? 30) * 864e5;
-      for (const it of r.value.slice(0, f.maxVideos ?? 8)) {
+      for (const it of r.value) {
         const data = new Date(it.data);
         if (!it.videoId || isNaN(data) || data.getTime() < limiteV) continue;
         const titulo = limparHtml(it.titulo).normalize("NFKC");
+        const descricao = limparHtml(it.resumo).slice(0, 300);
         const texto = norm(titulo);
         if (excluir.some((x) => texto.includes(x))) continue;
         const local = regiao.filter((l) => l.length > 4).find((l) => temPalavra(texto, l)) || "";
-        videos.push({ id: it.videoId, titulo, canal: f.nome, data: data.toISOString(), regional: !!f.regional, local: (cfg.aliases || {})[local] || local });
+        const v = { id: it.videoId, titulo, canal: f.nome, data: data.toISOString(), regional: !!f.regional, local: (cfg.aliases || {})[local] || local };
+        // Canais temáticos (com "programas") só servem os programas indicados; os de notícias servem tudo
+        todosVideos.push({ ...v, _desc: descricao, _programas: f.programas || null });
+        if (!f.programas && aceites < (f.maxVideos ?? 8)) videos.push(v);
         aceites++;
       }
       estado.push({ id: f.id, nome: f.nome, ok: true, recebidas: r.value.length, aceites });
@@ -236,7 +329,8 @@ export async function agregar(cfg, agora = new Date()) {
   videos.sort((a, b) => ((b.regional || !!b.local) - (a.regional || !!a.local)) || b.data.localeCompare(a.data));
   const porRubrica = {};
   for (const n of noticias) for (const r of n.rubricas || []) porRubrica[r] = (porRubrica[r] || 0) + 1;
-  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, porRubrica, fontes: estado, noticias, videos: videos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i).slice(0, cfg.maxVideos ?? 30) };
+  const programas = await videosPorPrograma(cfg, todosVideos, agora, estado);
+  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, porRubrica, fontes: estado, noticias, videos: videos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i).slice(0, cfg.maxVideos ?? 30), programas };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

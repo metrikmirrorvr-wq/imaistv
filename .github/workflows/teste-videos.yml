@@ -1,4 +1,4 @@
-# Temporário: testa canais e vídeos por programa a partir do ramo de trabalho (não publica nada).
+# Temporário: corre o agregador a partir do ramo de trabalho e mostra os vídeos por programa (não publica nada).
 name: Teste vídeos
 on:
   push:
@@ -10,5 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: node ferramentas/descobrir-canais.mjs $(cat ferramentas/handles.txt)
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node agregador.mjs --saida /tmp/n.json
+      - run: |
+          node -e 'const d=require("/tmp/n.json");for(const [k,v] of Object.entries(d.programas)){console.log(`## ${k}: ${v.doTema} do tema`);for(const x of v.videos)console.log(`  ${x.regional||x.local?"R":"N"}${x.geral?"g":" "} ${x.data.slice(0,10)} ${x.canal} | ${x.titulo}`)}'

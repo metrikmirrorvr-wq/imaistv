@@ -1,8 +1,9 @@
-# Recolhe as notícias a cada 30 minutos e publica o site no GitHub Pages (gratuito).
+# Recolhe notícias e vídeos aos :02 e aos :32 de cada hora e publica o site no GitHub Pages (gratuito).
+# O GitHub pode atrasar estas corridas; a troca dos vídeos aos :02 é feita pelo próprio site, à hora certa.
 name: Atualizar notícias
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "2,32 * * * *"
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -21,6 +22,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node agregador.mjs --saida publico/noticias.json
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}  # opcional: sem chave usa só os canais de fontes.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: publico }

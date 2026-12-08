@@ -80,6 +80,122 @@
       "regional": false,
       "maxVideos": 8,
       "ativa": true
+    },
+    {
+      "id": "yt-observador",
+      "nome": "Observador",
+      "tipo": "youtube",
+      "canalId": "UC35F6ktZodINwjQZjuwLcjg",
+      "regional": false,
+      "ativa": true,
+      "maxVideos": 6
+    },
+    {
+      "id": "yt-euronews",
+      "nome": "Euronews em Português",
+      "tipo": "youtube",
+      "canalId": "UCUmEPYxmnyQDeRUcFkslmQw",
+      "regional": false,
+      "ativa": true,
+      "maxVideos": 6
+    },
+    {
+      "id": "yt-antena1",
+      "nome": "RTP Antena 1",
+      "tipo": "youtube",
+      "canalId": "UCsnwCtszNHn8cEPB24qFqvw",
+      "regional": false,
+      "ativa": true,
+      "maxVideos": 6
+    },
+    {
+      "id": "yt-braganca",
+      "nome": "Município de Bragança",
+      "tipo": "youtube",
+      "canalId": "UC33VrdkqapHPASL6hcUtxdQ",
+      "regional": true,
+      "ativa": true,
+      "maxVideos": 6
+    },
+    {
+      "id": "yt-afvr",
+      "nome": "Associação de Futebol de Vila Real",
+      "tipo": "youtube",
+      "canalId": "UC733i_NcTy8c9mZJIUN2ewA",
+      "regional": true,
+      "ativa": true,
+      "programas": [
+        "Desporto +"
+      ]
+    },
+    {
+      "id": "yt-ufm",
+      "nome": "Universidade FM",
+      "tipo": "youtube",
+      "canalId": "UCwrRlpro3kz4i5Dq6PqDQTg",
+      "regional": true,
+      "ativa": true,
+      "programas": [
+        "Rádio à Vista",
+        "Realeza"
+      ]
+    },
+    {
+      "id": "yt-record",
+      "nome": "Record",
+      "tipo": "youtube",
+      "canalId": "UCwJSUiU29jy38Wlt2j6j5yw",
+      "regional": false,
+      "ativa": true,
+      "programas": [
+        "Desporto +"
+      ]
+    },
+    {
+      "id": "yt-sporttv",
+      "nome": "Sport TV",
+      "tipo": "youtube",
+      "canalId": "UCINrlkmrXi4a-kOl6unb51A",
+      "regional": false,
+      "ativa": true,
+      "programas": [
+        "Desporto +"
+      ]
+    },
+    {
+      "id": "yt-revistavinhos",
+      "nome": "Revista de Vinhos",
+      "tipo": "youtube",
+      "canalId": "UCs-o1UjV7rqxCmcVb4SyPZQ",
+      "regional": false,
+      "ativa": true,
+      "programas": [
+        "Douro Vinhateiro",
+        "Escapadinha"
+      ]
+    },
+    {
+      "id": "yt-zigzag",
+      "nome": "RTP zigzag",
+      "tipo": "youtube",
+      "canalId": "UCdFnXETzOn-BQT_ZtQE1nTw",
+      "regional": false,
+      "ativa": true,
+      "programas": [
+        "Kuala"
+      ]
+    },
+    {
+      "id": "yt-antena3",
+      "nome": "RTP Antena 3",
+      "tipo": "youtube",
+      "canalId": "UCfERDgElV5be78xxJBSlkTA",
+      "regional": false,
+      "ativa": true,
+      "programas": [
+        "MP3",
+        "Fora de Horas"
+      ]
     }
   ],
   "regiao": [
@@ -161,7 +277,7 @@
     "Pedras Salgadas": "Vila Pouca de Aguiar",
     "Pinhão": "Alijó"
   },
-  "_notaYoutube": "Canais YouTube: os vídeos vão para o ecrã 'Em direto' do site. 'regional': true passam primeiro; nos nacionais passam primeiro os que falam da região. O ID do canal começa por UC.",
+  "_notaYoutube": "Canais YouTube. Sem 'programas': canal de notícias, vai para o ecrã 'Em direto' e para os programas cujo tema bata certo. Com 'programas': só aparece nesses programas da grelha. 'regional': true conta como margem regional. O ID do canal começa por UC.",
   "maxIdadeVideosDias": 30,
   "maxVideos": 30,
   "_notaRubricas": "Cada notícia entra nas rubricas cujas palavras aparecem no título ou resumo (termo com * apanha o resto da palavra). Notícias de Ocorrências não entram em rubricas. Douro Vinhateiro recebe também todas as notícias do tema Turismo e vinho.",
@@ -332,5 +448,160 @@
       "radio",
       "universidade fm"
     ]
+  },
+  "siteUrl": "https://metrikmirrorvr-wq.github.io/imaistv/",
+  "_notaProgramas": "Vídeos de cada programa da grelha (o nome tem de ser igual ao da grelha no site). 'termos': palavras do tema (com * apanha o resto da palavra); 'usarRubrica': junta as palavras da rubrica com o mesmo nome; 'pesquisa': o que se procura no YouTube quando houver chave de API (segredo YOUTUBE_API_KEY no GitHub); sem termos = todas as notícias em vídeo. Os vídeos alternam regional/nacional e o site troca-os de hora a hora, aos :02. 'soCanais': só vídeos dos canais ligados a este programa; 'semCompletar': não junta notícias gerais quando há poucos vídeos (ex.: programa infantil); 'permitirOcorrencias': deixa passar acidentes e crimes (só nos jornais).",
+  "maxVideosPorPrograma": 12,
+  "minVideosPorPrograma": 4,
+  "maxIdadeVideosProgramaDias": 10,
+  "horasEntrePesquisas": 5,
+  "programasVideo": {
+    "Jornal da Manhã": {
+      "permitirOcorrencias": true,
+      "pesquisa": "notícias Trás-os-Montes Douro"
+    },
+    "Mulher": {
+      "usarRubrica": true,
+      "termos": [
+        "mulher*",
+        "feminin*",
+        "cancro da mama",
+        "menopausa",
+        "cosmetic*",
+        "maquilhagem",
+        "cabelo",
+        "pele",
+        "dieta",
+        "alimentacao",
+        "exercicio fisico",
+        "medic*",
+        "hospita*",
+        "sns",
+        "doenca*",
+        "vacina*",
+        "gripe",
+        "sono",
+        "ansiedade",
+        "saude mental",
+        "desfile*",
+        "estilista*",
+        "modelo*",
+        "roupa"
+      ],
+      "pesquisa": "saúde beleza moda mulher Portugal"
+    },
+    "Kuala": {
+      "soCanais": true,
+      "pesquisa": "programa infantil RTP zigzag",
+      "semCompletar": true
+    },
+    "Rádio à Vista": {
+      "usarRubrica": true,
+      "termos": [
+        "antena 1",
+        "podcast",
+        "entrevista",
+        "conversa"
+      ],
+      "pesquisa": "rádio Vila Real Universidade FM"
+    },
+    "Jornal +": {
+      "permitirOcorrencias": true,
+      "pesquisa": "notícias Vila Real Douro"
+    },
+    "Realeza": {
+      "usarRubrica": true,
+      "termos": [
+        "conversa",
+        "retrato*"
+      ],
+      "pesquisa": "entrevista Douro Trás-os-Montes"
+    },
+    "Escapadinha": {
+      "usarRubrica": true,
+      "termos": [
+        "viagem",
+        "viagens",
+        "destino*",
+        "aldeia*",
+        "praia fluvial",
+        "natureza",
+        "sabores",
+        "cozinha",
+        "receita*"
+      ],
+      "pesquisa": "escapadinha fim de semana Douro"
+    },
+    "Douro Vinhateiro": {
+      "usarRubrica": true,
+      "termos": [
+        "douro",
+        "porto",
+        "vinhas",
+        "adega*",
+        "enolog*",
+        "provas de vinho"
+      ],
+      "pesquisa": "Douro vinho enoturismo"
+    },
+    "Desporto +": {
+      "termos": [
+        "futebol",
+        "golo*",
+        "liga",
+        "jogo",
+        "jogos",
+        "campeonato",
+        "atleta*",
+        "atletismo",
+        "ciclismo",
+        "andebol",
+        "futsal",
+        "basquetebol",
+        "desport*",
+        "selecao",
+        "treinador",
+        "maratona",
+        "rali"
+      ],
+      "pesquisa": "desporto Vila Real Chaves futebol"
+    },
+    "MP3": {
+      "usarRubrica": true,
+      "termos": [
+        "album",
+        "single",
+        "videoclip*",
+        "ao vivo",
+        "acustico"
+      ],
+      "pesquisa": "música portuguesa concerto"
+    },
+    "Jornal da Noite": {
+      "permitirOcorrencias": true,
+      "pesquisa": "notícias Portugal hoje"
+    },
+    "Nós por Lá": {
+      "usarRubrica": true,
+      "termos": [
+        "portugueses",
+        "lusodescendente*",
+        "comunidade portuguesa",
+        "pelo mundo"
+      ],
+      "pesquisa": "emigrantes portugueses comunidades"
+    },
+    "Fora de Horas": {
+      "usarRubrica": true,
+      "termos": [
+        "cinema",
+        "teatro",
+        "stand-up",
+        "humor",
+        "natal",
+        "noite"
+      ],
+      "pesquisa": "festas eventos noite Norte Portugal"
+    }
   }
 }
