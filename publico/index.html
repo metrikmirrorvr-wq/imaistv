@@ -61,7 +61,9 @@ nav a.on{background:#00d7e5;color:#071628}
 .pub-faixa{display:flex;height:100%;transition:transform .7s ease}
 @media (prefers-reduced-motion:reduce){.pub-faixa{transition:none}}
 .pub-faixa>a{flex:0 0 100%;height:100%;display:flex;align-items:center;gap:24px;padding:18px 28px;text-decoration:none;color:#fff;position:relative}
-.pub-faixa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pub-faixa img.cheia{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pub-faixa img.logo{flex:none;height:min(70%,120px);width:auto;max-width:34%;object-fit:contain}
+@media (max-width:560px){.pub-faixa img.logo{max-width:40%}}
 .pub-faixa b{font-family:var(--display);font-size:clamp(18px,2.6vw,30px);line-height:1.05;display:block;letter-spacing:-.01em}
 .pub-faixa span{display:block;margin-top:6px;font-size:14px;opacity:.9;max-width:46ch}
 .pub-faixa i{margin-left:auto;flex:none;font:600 14px var(--body);font-style:normal;background:#fff;color:#071628;border-radius:999px;padding:10px 18px}
@@ -486,8 +488,10 @@ function frame(t){
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
 
 // ---- Publicidade: para pôr um anúncio, acrescente uma linha. Imagem recomendada: 1200 × 300 px (4:1).
-// Campos: titulo, texto, botao, link, cor (fundo) e, se houver, imagem (substitui o fundo e o texto).
+// Campos: titulo, texto, botao, link, cor (fundo), logo (imagem pequena à esquerda) e, se houver, imagem (substitui tudo).
 const ANUNCIOS=[
+  {logo:"anuncios/dropapp.png",titulo:"Mensagens privadas para equipas",texto:"As conversas da organização só entre quem deve estar, cifradas e guardadas na União Europeia.",botao:"dropapp.pt",link:"https://dropapp.pt",cor:"#000"},
+  {logo:"anuncios/domai.png",titulo:"Conheça a DOM AI",texto:"Soluções com inteligência artificial para a sua organização.",botao:"domai.pt",link:"https://www.domai.pt",cor:"#080e22"},
   {titulo:"O seu anúncio aqui",texto:"Chegue a quem vive no Douro e a quem é de cá e está fora.",botao:"Anunciar",link:"#anunciar",cor:"linear-gradient(120deg,#071628,#0a4f68 60%,#00a8b5)"},
   {titulo:"Patrocine uma rubrica",texto:"Até 4 empresas por programa, ou um patrocinador exclusivo.",botao:"Saber mais",link:"#anunciar",cor:"linear-gradient(120deg,#5a1530,#7a1f3d 55%,#d0446a)"},
   {titulo:"Fazemos o vídeo da sua empresa",texto:"Reportagens e vídeos para a sua empresa, instituição ou evento.",botao:"Pedir proposta",link:"#anunciar",cor:"linear-gradient(120deg,#3a2600,#6b4a00 55%,#f9b233)"},
@@ -496,7 +500,7 @@ const ANUNCIOS=[
   const faixa=document.getElementById("pub-faixa"),pontos=document.getElementById("pub-pontos"),caixa=document.getElementById("pub");
   const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const ok=u=>/^(https?:\/\/|#)/i.test(u||"")?u:"#";
-  faixa.innerHTML=ANUNCIOS.map((a,i)=>{const ext=/^https?:/i.test(a.link||"");return `<a href="${e(ok(a.link))}"${ext?' target="_blank" rel="noopener sponsored"':""} style="background:${e(a.cor||"#071628")}" aria-label="Anúncio ${i+1} de ${ANUNCIOS.length}: ${e(a.titulo)}">${a.imagem?`<img src="${e(a.imagem)}" alt="${e(a.titulo)}">`:`<div><b>${e(a.titulo)}</b><span>${e(a.texto)}</span></div>${a.botao?`<i>${e(a.botao)}</i>`:""}`}</a>`}).join("");
+  faixa.innerHTML=ANUNCIOS.map((a,i)=>{const ext=/^https?:/i.test(a.link||"");return `<a href="${e(ok(a.link))}"${ext?' target="_blank" rel="noopener sponsored"':""} style="background:${e(a.cor||"#071628")}" aria-label="Anúncio ${i+1} de ${ANUNCIOS.length}: ${e(a.titulo)}">${a.imagem?`<img class="cheia" src="${e(a.imagem)}" alt="${e(a.titulo)}">`:`${a.logo?`<img class="logo" src="${e(a.logo)}" alt="">`:""}<div><b>${e(a.titulo)}</b><span>${e(a.texto)}</span></div>${a.botao?`<i>${e(a.botao)}</i>`:""}`}</a>`}).join("");
   let k=0,parado=false;
   const ir=n=>{k=(n+ANUNCIOS.length)%ANUNCIOS.length;faixa.style.transform=`translateX(-${k*100}%)`;pontos.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",j===k))};
   pontos.innerHTML=ANUNCIOS.map((a,i)=>`<button type="button" aria-label="Ver anúncio ${i+1}"></button>`).join("");
