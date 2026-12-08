@@ -515,6 +515,7 @@ function frame(t){
 // ---- Publicidade: para pôr um anúncio, acrescente uma linha. Imagem recomendada: 1200 × 300 px (4:1).
 // Campos: titulo, texto, botao, link, cor (fundo), logo (imagem pequena à esquerda) e, se houver, imagem (substitui tudo).
 const ANUNCIOS=[
+  {logo:"anuncios/gcvr.png",titulo:"Natação no Ginásio Clube de Vila Real",texto:"Grupos por idade e nível, da iniciação aos mais experientes. Venha nadar connosco!",botao:"gcvr.pt",link:"https://www.gcvr.pt",cor:"linear-gradient(120deg,#003a70,#0067b1 55%,#2fb4e9)"},
   {logo:"anuncios/dropapp.png",titulo:"Mensagens privadas para equipas",texto:"As conversas da organização só entre quem deve estar, cifradas e guardadas na União Europeia.",botao:"dropapp.pt",link:"https://dropapp.pt",cor:"#000"},
   {logo:"anuncios/domai.png",titulo:"Conheça a DOM AI",texto:"Soluções com inteligência artificial para a sua organização.",botao:"domai.pt",link:"https://www.domai.pt",cor:"#080e22"},
   {titulo:"O seu anúncio aqui",texto:"Chegue a quem vive no Douro e a quem é de cá e está fora.",botao:"Anunciar",link:"#anunciar",cor:"linear-gradient(120deg,#071628,#0a4f68 60%,#00a8b5)"},
@@ -525,7 +526,7 @@ const ANUNCIOS=[
   const faixa=document.getElementById("pub-faixa"),pontos=document.getElementById("pub-pontos"),caixa=document.getElementById("pub");
   const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const ok=u=>/^(https?:\/\/|#)/i.test(u||"")?u:"#";
-  faixa.innerHTML=ANUNCIOS.map((a,i)=>{const ext=/^https?:/i.test(a.link||"");return `<a href="${e(ok(a.link))}"${ext?' target="_blank" rel="noopener sponsored"':""} style="background:${e(a.cor||"#071628")}" aria-label="Anúncio ${i+1} de ${ANUNCIOS.length}: ${e(a.titulo)}">${a.imagem?`<img class="cheia" src="${e(a.imagem)}" alt="${e(a.titulo)}">`:`${a.logo?`<img class="logo" src="${e(a.logo)}" alt="">`:""}<div><b>${e(a.titulo)}</b><span>${e(a.texto)}</span></div>${a.botao?`<i>${e(a.botao)}</i>`:""}`}</a>`}).join("");
+  faixa.innerHTML=ANUNCIOS.map((a,i)=>{const ext=/^https?:/i.test(a.link||"");return `<a href="${e(ok(a.link))}"${ext?' target="_blank" rel="noopener sponsored"':""} style="background:${e(a.cor||"#071628")}" aria-label="Anúncio ${i+1} de ${ANUNCIOS.length}: ${e(a.titulo)}">${a.imagem?`<img class="cheia" src="${e(a.imagem)}" alt="${e(a.titulo)}">`:`${a.logo?`<img class="logo" src="${e(a.logo)}" alt="" onerror="this.remove()">`:""}<div><b>${e(a.titulo)}</b><span>${e(a.texto)}</span></div>${a.botao?`<i>${e(a.botao)}</i>`:""}`}</a>`}).join("");
   let k=0,parado=false;
   const ir=n=>{k=(n+ANUNCIOS.length)%ANUNCIOS.length;faixa.style.transform=`translateX(-${k*100}%)`;pontos.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",j===k))};
   pontos.innerHTML=ANUNCIOS.map((a,i)=>`<button type="button" aria-label="Ver anúncio ${i+1}"></button>`).join("");
