@@ -202,7 +202,7 @@ export async function agregar(cfg, agora = new Date()) {
         titulo, resumo: cortarResumo(resumo, cfg.resumoMaxCaracteres ?? 240), link: it.link.trim(),
         fonte, fonteSite: it.fonteSite || f.site || "", via: f.id, tipo: f.tipo === "youtube" ? "video" : "artigo",
         data: data.toISOString(), categoria: categorizar(`${titulo} ${resumo}`, f.categoria),
-        local, imagem: it.imagem || "", regional: !!f.regional,
+        local, imagem: it.imagem || "", regional: !!f.regional, rubricas: [],
         _t: raizes(titulo), _r: raizes(`${titulo} ${resumo.slice(0, 200)}`),
       });
       aceites++;
@@ -219,6 +219,13 @@ export async function agregar(cfg, agora = new Date()) {
     finais.push({ ...n, tambemEm: [] });
   }
   finais.sort((a, b) => b.data.localeCompare(a.data));
+  // Rubricas da IMAIS.TV: cada notícia pode entrar em várias (ou nenhuma)
+  for (const n of finais) {
+    if (n.categoria === "Ocorrências") continue;
+    const t = norm(`${n.titulo} ${n.resumo}`);
+    n.rubricas = Object.entries(cfg.rubricas || {}).filter(([nome, termos]) =>
+      (nome === "DouroAlive" && n.categoria === "DouroAlive") || contar(t, termos) > 0).map(([nome]) => nome);
+  }
   const noticias = finais.slice(0, cfg.maxNoticias ?? 120).map(({ _t, _r, regional, ...n }) => ({
     id: createHash("sha1").update(n.link).digest("hex").slice(0, 12), ...n,
   }));
@@ -227,7 +234,9 @@ export async function agregar(cfg, agora = new Date()) {
   for (const n of noticias) porCategoria[n.categoria] = (porCategoria[n.categoria] || 0) + 1;
   // Ordem do ecrã: canais regionais e vídeos que falam da região primeiro, depois os nacionais; dentro de cada grupo, os mais recentes
   videos.sort((a, b) => ((b.regional || !!b.local) - (a.regional || !!a.local)) || b.data.localeCompare(a.data));
-  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, fontes: estado, noticias, videos: videos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i).slice(0, cfg.maxVideos ?? 30) };
+  const porRubrica = {};
+  for (const n of noticias) for (const r of n.rubricas || []) porRubrica[r] = (porRubrica[r] || 0) + 1;
+  return { geradoEm: agora.toISOString(), total: noticias.length, porCategoria, porRubrica, fontes: estado, noticias, videos: videos.filter((v, i, a) => a.findIndex((w) => w.id === v.id) === i).slice(0, cfg.maxVideos ?? 30) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
