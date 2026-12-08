@@ -106,7 +106,12 @@ section{padding-block:16px 36px}
 .ad-list b{display:block;font-family:var(--display);font-size:18px}
 .ad-list span{font-size:14px}
 
-.about .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.about .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.about-logo{display:flex;align-items:center;justify-content:center;padding:12px}
+.about-logo img{width:100%;max-width:560px;height:auto}
+.about-logo .escuro{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .about-logo .claro{display:none}:root:not([data-theme="light"]) .about-logo .escuro{display:block}}
+:root[data-theme="dark"] .about-logo .claro{display:none}:root[data-theme="dark"] .about-logo .escuro{display:block}
 @media (max-width:760px){.about .cols{grid-template-columns:1fr}}
 .about p{margin:0 0 12px;max-width:62ch}
 .values{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -256,6 +261,7 @@ section{padding-block:16px 36px}
           <p>Queremos contribuir para uma consciência, responsabilidade e identidade regional, ajudando a dinamizar a economia e a vida social da região, com atenção ao turismo, à cultura, ao emprego e ao apoio social.</p>
           <div class="values"><span>Transparência</span><span>Rigor</span><span>Imparcialidade</span><span>Isenção</span><span>Excelência</span><span>Integridade</span><span>Dinamismo</span><span>Criatividade</span><span>Inovação</span><span>Integração</span></div>
         </div>
+        <div class="about-logo"><img class="claro" src="marca/douroalive-claro.svg" alt="DouroAlive" width="477" height="101"><img class="escuro" src="marca/douroalive-escuro-transparente.svg" alt="DouroAlive" width="477" height="101"></div>
       </div>
     </div>
   </section>
