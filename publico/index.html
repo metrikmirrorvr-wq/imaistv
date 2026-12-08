@@ -133,6 +133,11 @@ section{padding-block:16px 36px}
 .thumb .dur{margin-left:auto;font:500 11px var(--mono);background:rgba(0,0,0,.6);color:#fff;padding:3px 6px;border-radius:4px}
 .thumb .cat{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.35);padding:3px 6px;border-radius:4px}
 .card .meta{padding:12px 14px 14px}
+.vreal>button{display:block;width:100%;border:0;padding:0;background:none;cursor:pointer}
+.vreal .thumb{background-size:cover;background-position:center;background-color:var(--line);position:relative}
+.vreal .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45))}
+.vreal .thumb span{position:relative;z-index:1}
+.vreal>button:hover .dur{background:var(--live)}
 .card h3{font-family:var(--body);font-size:15px;font-weight:600;line-height:1.3}
 .card p{margin:4px 0 0;font-size:13px;color:var(--muted)}
 
@@ -453,13 +458,33 @@ const VOD=[
   ["Debate: o futuro do interior","Informação","52 min","há 6 dias",["#33414a","#7d909b"]],
 ];
 const cats=["Tudo",...new Set(VOD.map(v=>v[1]))];let sel="Tudo";
+// Videoteca: com dados do agregador, mostra vídeos reais de cada programa (imagem do próprio vídeo; ao clicar toca no ecrã).
+// Sem dados, mostra os exemplos acima.
+const AREA={"Douro Vinhateiro":"Turismo","Escapadinha":"Turismo","No Limite":"Turismo","Jornal da Manhã":"Informação","Jornal +":"Informação","Jornal da Noite":"Informação","Noticiário regional":"Informação","Realeza":"Entretenimento","Nós por Lá":"Entretenimento","Fora de Horas":"Entretenimento","Desporto +":"Desporto","MP3":"Cultura","Rádio à Vista":"Cultura","Kuala":"Infantil","Mulher":"Estilo"};
+function vodReal(){
+  const pr=window.__noticias?.programas;if(!pr)return null;
+  const vistos=new Set(),out=[];
+  for(const [nome,area] of Object.entries(AREA)){
+    let n=0;for(const v of pr[nome]?.videos||[]){if(n>=2)break;if(v.geral||vistos.has(v.id))continue;vistos.add(v.id);out.push({...v,prog:nome,area});n++}
+  }
+  return out.length?out:null;
+}
+function quando(iso){const d=Math.round((Date.now()-Date.parse(iso))/864e5);return d<1?"hoje":d===1?"ontem":d<7?`há ${d} dias`:d<14?"há 1 semana":`há ${Math.round(d/7)} semanas`}
 function drawVod(){
+  const real=vodReal();
+  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cs=real?["Tudo",...Object.values(AREA).filter((a,i,l)=>l.indexOf(a)===i&&real.some(v=>v.area===a))]:cats;
+  if(!cs.includes(sel))sel="Tudo";
   const ch=document.getElementById("chips");ch.innerHTML="";
-  cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c;b.setAttribute("aria-pressed",c===sel);b.onclick=()=>{sel=c;drawVod()};ch.appendChild(b)});
-  document.getElementById("vod").innerHTML=VOD.filter(v=>sel==="Tudo"||v[1]===sel).map(v=>
+  cs.forEach(c=>{const b=document.createElement("button");b.className="chip";b.type="button";b.textContent=c;b.setAttribute("aria-pressed",c===sel);b.onclick=()=>{sel=c;drawVod()};ch.appendChild(b)});
+  document.getElementById("vod").innerHTML=real
+    ?real.filter(v=>sel==="Tudo"||v.area===sel).map(v=>`<article class="card vreal"><button type="button" data-vid="${e(v.id)}" aria-label="Ver no ecrã: ${e(v.titulo)}"><div class="thumb" style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg')"><span class="cat">${e(v.prog)}</span><span class="dur">▶</span></div></button><div class="meta"><h3>${e(v.titulo)}</h3><p>${e(v.canal)} · ${quando(v.data)}</p></div></article>`).join("")
+    :VOD.filter(v=>sel==="Tudo"||v[1]===sel).map(v=>
     `<article class="card"><div class="thumb" style="background:linear-gradient(135deg,${v[4][0]},${v[4][1]})"><span class="cat">${v[1]}</span><span class="dur">${v[2]}</span></div><div class="meta"><h3>${v[0]}</h3><p>${v[3]}</p></div></article>`).join("");
 }
-drawVod();
+drawVod();window.addEventListener("noticias",drawVod);
+document.getElementById("vod").addEventListener("click",ev=>{const b=ev.target.closest("[data-vid]");if(!b)return;const pr=window.__noticias?.programas||{};
+  for(const p of Object.values(pr)){const v=(p.videos||[]).find(x=>x.id===b.dataset.vid);if(v){window.__tv?.verVideo(v);break}}});
 
 // Ecrã animado: socalcos do Douro (substitui o vídeo real no protótipo)
 const cv=document.getElementById("screen"),g=cv.getContext("2d");
@@ -611,6 +636,8 @@ function arrancar(){
   lista=listaAtual();chave=chaveAtual();
   if(!lista.length)return;
   window.__tv={som(){if(!player)return;mudo=!mudo;mudo?player.mute():(player.unMute(),player.playVideo());$("play").textContent=mudo?"Ligar som":"Tirar som"},
+    verVideo(v){const k=lista.findIndex(x=>x.id===v.id);if(k>=0)tocar(k);else{lista.splice(i+1,0,v);tocar(i+1)}
+      document.querySelector(".player")?.scrollIntoView({block:"nearest",behavior:"smooth"})},
     ver(id){const k=lista.findIndex(v=>v.id===id);if(k>=0)tocar(k);else{const v=(window.__videosDaHora?.(prog)||[]).find(x=>x.id===id);if(v){lista=window.__videosDaHora(prog);tocar(lista.indexOf(v))}}
       document.querySelector(".player")?.scrollIntoView({block:"nearest",behavior:"smooth"})}};
   $("yt").classList.add("on");$("badge").textContent="NO AR";
