@@ -1,5 +1,5 @@
 {
-  "_nota": "Lista de fontes da IMAIS.TV. Para acrescentar uma fonte, copie um bloco e mude os campos. 'ativa': false desliga sem apagar.",
+  "_nota": "Lista de fontes da DouroAlive. Para acrescentar uma fonte, copie um bloco e mude os campos. 'ativa': false desliga sem apagar.",
   "maxIdadeDias": 7,
   "maxNoticias": 120,
   "resumoMaxCaracteres": 240,
@@ -51,7 +51,7 @@
       "nome": "Google Notícias · Vinho e turismo no Douro",
       "tipo": "gnews",
       "consulta": "(\"Alto Douro Vinhateiro\" OR \"Douro vinhateiro\" OR \"vinhos do Douro\" OR \"cruzeiros no Douro\" OR \"vindima Douro\") when:7d",
-      "categoria": "DouroAlive",
+      "categoria": "Turismo e vinho",
       "ativa": true
     },
     {
@@ -164,9 +164,9 @@
   "_notaYoutube": "Canais YouTube: os vídeos vão para o ecrã 'Em direto' do site. 'regional': true passam primeiro; nos nacionais passam primeiro os que falam da região. O ID do canal começa por UC.",
   "maxIdadeVideosDias": 30,
   "maxVideos": 30,
-  "_notaRubricas": "Cada notícia entra nas rubricas cujas palavras aparecem no título ou resumo (termo com * apanha o resto da palavra). Notícias de Ocorrências não entram em rubricas. DouroAlive recebe também todas as notícias do tema DouroAlive.",
+  "_notaRubricas": "Cada notícia entra nas rubricas cujas palavras aparecem no título ou resumo (termo com * apanha o resto da palavra). Notícias de Ocorrências não entram em rubricas. Douro Vinhateiro recebe também todas as notícias do tema Turismo e vinho.",
   "rubricas": {
-    "DouroAlive": [
+    "Douro Vinhateiro": [
       "enoturismo",
       "vinho*",
       "vindima*",

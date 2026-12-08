@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// IMAIS.TV · Agregador de notícias do Douro
+// DouroAlive · Agregador de notícias do Douro
 // Recolhe RSS de jornais regionais, Google Notícias (por concelho) e canais YouTube,
 // filtra, deduplica, categoriza e grava noticias.json para o site.
 // Só guarda título, resumo curto e link para o artigo original (crédito à fonte).
@@ -22,7 +22,7 @@ const SAIDA = opt("--saida", join(AQUI, "publico", "noticias.json"));
 const FIXTURES = opt("--fixtures", null);
 const CONFIG = opt("--config", join(AQUI, "fontes.json"));
 
-const UA = "Mozilla/5.0 (compatible; IMAIS.TV-agregador/0.1; +https://imaistv.pt)";
+const UA = "Mozilla/5.0 (compatible; DouroAlive-agregador/0.2)";
 
 // ---------- utilidades de texto ----------
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", ndash: "–", mdash: "—", laquo: "«", raquo: "»", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“" };
@@ -103,12 +103,12 @@ const OCORRENCIAS_FORTES = ["incendio*", "fogo", "chamas", "acidente*", "despist
 const OCORRENCIAS_FRACOS = ["gnr", "psp", "pj", "policia judiciaria", "bombeiros", "tribunal", "julgamento", "suspeito*", "protecao civil", "inem", "vmer"];
 const CATEGORIAS = [
   ["Desporto", ["futebol", "golo*", "goleada", "goleia", "jogo", "jogos", "campeonato", "distrital", "liga", "taca", "atleta*", "atletismo", "ciclismo", "rali", "enduro", "andebol", "basquetebol", "futsal", "voleibol", "desport*", "treinador", "sc vila real", "estadio", "maratona", "corrida", "karting", "circuito internacional", "motociclismo", "hoquei", "sao silvestre", "divisao de honra"]],
-  ["DouroAlive", ["turismo", "turista*", "enoturismo", "vinho*", "vindima*", "vinhateiro", "quinta", "cruzeiro*", "hote*", "alojamento", "roteiro*", "gastronom*", "restaurante*", "miradouro*", "patrimonio mundial", "comboio historico", "linha do douro", "provas de vinho", "ivdp", "moscatel", "rabelo", "viticultor*", "lavoura duriense", "enolog*", "douro"]],
+  ["Turismo e vinho", ["turismo", "turista*", "enoturismo", "vinho*", "vindima*", "vinhateiro", "quinta", "cruzeiro*", "hote*", "alojamento", "roteiro*", "gastronom*", "restaurante*", "miradouro*", "patrimonio mundial", "comboio historico", "linha do douro", "provas de vinho", "ivdp", "moscatel", "rabelo", "viticultor*", "lavoura duriense", "enolog*", "douro"]],
   ["Cultura", ["festival", "concerto*", "exposic*", "livro", "romance", "teatro", "museu", "musica", "cinema", "ballet", "cultura*", "tradic*", "festa", "romaria", "natal*", "artista*", "fado", "biblioteca", "espetaculo*", "coro", "corais", "castros", "arqueolog*", "patrimonio"]],
   ["Economia", ["empresa*", "investimento*", "emprego", "economia", "economic*", "agricultura", "agricola", "agricultores", "exporta*", "precos", "industria", "comercio", "startup", "fundos", "pme", "negocio*", "fruticultura", "castanha", "azeite", "olivicultura", "maca", "orcamento"]],
   ["Poder local", ["camara municipal", "municipio", "autarca*", "autarquia*", "autarquic*", "presidente da camara", "assembleia municipal", "governo", "ministro", "ministra", "eleic*", "deputad*", "junta de freguesia", "vereador*", "ccdr", "parlamento", "poder local", "partido"]],
 ];
-const ORDEM_EMPATE = ["Desporto", "DouroAlive", "Cultura", "Economia", "Poder local"];
+const ORDEM_EMPATE = ["Desporto", "Turismo e vinho", "Cultura", "Economia", "Poder local"];
 function contar(t, termos) {
   let n = 0;
   for (const k of termos) {
@@ -219,12 +219,12 @@ export async function agregar(cfg, agora = new Date()) {
     finais.push({ ...n, tambemEm: [] });
   }
   finais.sort((a, b) => b.data.localeCompare(a.data));
-  // Rubricas da IMAIS.TV: cada notícia pode entrar em várias (ou nenhuma)
+  // Rubricas da DouroAlive: cada notícia pode entrar em várias (ou nenhuma)
   for (const n of finais) {
     if (n.categoria === "Ocorrências") continue;
     const t = norm(`${n.titulo} ${n.resumo}`);
     n.rubricas = Object.entries(cfg.rubricas || {}).filter(([nome, termos]) =>
-      (nome === "DouroAlive" && n.categoria === "DouroAlive") || contar(t, termos) > 0).map(([nome]) => nome);
+      (nome === "Douro Vinhateiro" && n.categoria === "Turismo e vinho") || contar(t, termos) > 0).map(([nome]) => nome);
   }
   const noticias = finais.slice(0, cfg.maxNoticias ?? 120).map(({ _t, _r, regional, ...n }) => ({
     id: createHash("sha1").update(n.link).digest("hex").slice(0, 12), ...n,
