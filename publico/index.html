@@ -458,14 +458,14 @@ const VOD=[
   ["Debate: o futuro do interior","Informação","52 min","há 6 dias",["#33414a","#7d909b"]],
 ];
 const cats=["Tudo",...new Set(VOD.map(v=>v[1]))];let sel="Tudo";
-// Videoteca: com dados do agregador, mostra vídeos reais de cada programa (imagem do próprio vídeo; ao clicar toca no ecrã).
+// Videoteca: com dados do agregador, mostra 1 vídeo real de cada programa (imagem do próprio vídeo; ao clicar toca no ecrã).
 // Sem dados, mostra os exemplos acima.
 const AREA={"Douro Vinhateiro":"Turismo","Escapadinha":"Turismo","No Limite":"Turismo","Jornal da Manhã":"Informação","Jornal +":"Informação","Jornal da Noite":"Informação","Noticiário regional":"Informação","Realeza":"Entretenimento","Nós por Lá":"Entretenimento","Fora de Horas":"Entretenimento","Desporto +":"Desporto","MP3":"Cultura","Rádio à Vista":"Cultura","Kuala":"Infantil","Mulher":"Estilo"};
 function vodReal(){
   const pr=window.__noticias?.programas;if(!pr)return null;
   const vistos=new Set(),out=[];
   for(const [nome,area] of Object.entries(AREA)){
-    let n=0;for(const v of pr[nome]?.videos||[]){if(n>=2)break;if(v.geral||vistos.has(v.id))continue;vistos.add(v.id);out.push({...v,prog:nome,area});n++}
+    let n=0;for(const v of pr[nome]?.videos||[]){if(n>=1)break;if(v.geral||vistos.has(v.id))continue;vistos.add(v.id);out.push({...v,prog:nome,area});n++}
   }
   return out.length?out:null;
 }
