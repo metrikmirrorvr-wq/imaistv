@@ -70,6 +70,18 @@ nav a.on{background:#00d7e5;color:#071628}
 .slot.live time{color:var(--live)}
 .prog{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--live)}
+.pv{margin-top:12px}
+.pv-h{margin:0 0 6px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pv ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pv button{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;color:var(--ink);font:inherit}
+.pv button:hover{border-color:var(--ink)}
+.pv button.on{border-color:var(--live);box-shadow:inset 0 0 0 1px var(--live)}
+.pv img{width:96px;height:54px;object-fit:cover;border-radius:5px;display:block;background:var(--line)}
+.pv b{font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.mg{font-style:normal;font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:3px;margin-right:4px}
+.mg.r{background:#00d7e5;color:#071628}.mg.n{background:var(--ink);color:var(--surface)}
+.pv-n{margin:6px 0 0;font-size:12px;color:var(--muted)}
 
 section{padding-block:16px 36px}
 .sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px;flex-wrap:wrap}
@@ -286,11 +298,43 @@ const PROGS=[
   ["22:00","Fora de Horas","A noite na região"],
 ];
 const toMin=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+// Hora de Lisboa, seja qual for o fuso de quem vê o site
+function lisboa(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return{min:+p.hour*60+ +p.minute,dia:`${p.year}-${p.month}-${p.day}`};
+}
+function programaAtual(){
+  const n=lisboa().min;let cur=-1;PROGS.forEach((p,i)=>{if(n>=toMin(p[0]))cur=i});
+  return cur<0?PROGS.length-1:cur;
+}
+// ---- Vídeos do programa em curso: trocam de hora a hora, sempre aos :02 (hora de Lisboa) ----
+// "Duas margens": alterna vídeos regionais e nacionais; em cada hora começa pela outra margem.
+function blocoHora(){const{min,dia}=lisboa();const m=min-2<0?min-2+1440:min-2;return{h:Math.floor(m/60),dia,prox:(Math.floor(m/60)+1)%24}}
+function videosDaHora(nome){
+  const p=window.__noticias?.programas?.[nome];if(!p?.videos?.length)return[];
+  const{h,dia}=blocoHora();const seed=h+Number(dia.slice(-2))*7;
+  const reg=v=>v.regional||!!v.local;
+  const R=p.videos.filter(reg),N=p.videos.filter(v=>!reg(v));
+  const rodar=(l,k)=>l.length?l.slice(k%l.length).concat(l.slice(0,k%l.length)):l;
+  const a=rodar(R,seed*2),b=rodar(N,seed*2);
+  const [x,y]=h%2?[b,a]:[a,b];const out=[];
+  for(let k=0;k<Math.max(x.length,y.length);k++){if(x[k])out.push(x[k]);if(y[k])out.push(y[k])}
+  return out;
+}
+window.__videosDaHora=videosDaHora;window.__programaAtual=()=>PROGS[programaAtual()][1];
+const escH=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function blocoVideos(nome){
+  const vs=videosDaHora(nome);if(!vs.length)return"";
+  const{h,prox}=blocoHora();const reg=v=>v.regional||!!v.local;
+  const doTema=window.__noticias.programas[nome].doTema||0;
+  return `<div class="pv"><p class="pv-h">Vídeos das ${h}h02 · trocam às ${prox}h02</p>
+    <ul>${vs.slice(0,4).map(v=>`<li><button type="button" data-v="${escH(v.id)}" title="${escH(v.titulo)}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="96" height="54"><span><b>${escH(v.titulo)}</b><small><i class="mg ${reg(v)?"r":"n"}">${reg(v)?"Regional":"Nacional"}</i> ${escH(v.canal)}</small></span></button></li>`).join("")}</ul>
+    ${doTema<2?`<p class="pv-n">Ainda há poucos vídeos sobre este tema; mostramos também notícias gerais.</p>`:""}</div>`;
+}
 function render(){
-  const d=new Date(),n=d.getHours()*60+d.getMinutes();
-  document.getElementById("today").textContent=d.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short"});
-  let cur=-1;PROGS.forEach((p,i)=>{if(n>=toMin(p[0]))cur=i});
-  if(cur<0)cur=PROGS.length-1;
+  const d=new Date(),n=lisboa().min;
+  document.getElementById("today").textContent=d.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Lisbon"});
+  const cur=programaAtual();
   const ul=document.getElementById("slots");ul.innerHTML="";
   PROGS.forEach((p,i)=>{
     const li=document.createElement("li");
@@ -299,7 +343,7 @@ function render(){
     if(i===cur){
       const s=toMin(p[0]),e=i+1<PROGS.length?toMin(PROGS[i+1][0]):1440+toMin(PROGS[0][0]);
       const nn=n<s?n+1440:n;const pct=Math.max(0,Math.min(100,(nn-s)/(e-s)*100));
-      bar=`<div class="prog"><i style="width:${pct}%"></i></div>`;
+      bar=`<div class="prog"><i style="width:${pct}%"></i></div>`+blocoVideos(p[1]);
     }
     li.innerHTML=`<time>${p[0]}</time><div><b>${p[1]}</b><em>${p[2]}</em>${bar}</div>`;
     ul.appendChild(li);
@@ -309,7 +353,10 @@ function render(){
   document.getElementById("now-title").textContent=c[1];
   document.getElementById("now-time").textContent=`A dar agora · a seguir ${nx[0]} ${nx[1]}`;}
   window.__now=c[1];
+  window.__marcar?.();
 }
+document.getElementById("slots").addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(b&&window.__tv)window.__tv.ver(b.dataset.v)});
+window.addEventListener("noticias",render);
 render();setInterval(render,30000);
 
 const RUB=[
@@ -448,44 +495,59 @@ carregar();setInterval(carregar,10*60*1000);setInterval(desenhar,60*1000);
 })();
 </script>
 <script>
-// ---- Ecrã "Em direto": passa em sequência os vídeos mais recentes dos canais de YouTube escolhidos ----
+// ---- Ecrã "Em direto": passa os vídeos do programa em curso (trocam aos :02); sem vídeos do tema, as notícias gerais ----
 // Usa o leitor oficial do YouTube (os vídeos ficam com o nome e o link do canal que os publicou).
 {
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let lista=[],i=0,player=null,mudo=true,falhas=0;
+let lista=[],i=0,player=null,mudo=true,falhas=0,chave="",prog="";
 const $=id=>document.getElementById(id);
+function listaAtual(){
+  prog=window.__programaAtual?.()||"";
+  const t=window.__videosDaHora?.(prog)||[];
+  return t.length?t:(window.__noticias?.videos||[]).slice();
+}
+function chaveAtual(){const h=window.__videosDaHora?Math.floor(((new Date().getUTCHours()*60+new Date().getUTCMinutes())-2+1440)%1440/60):0;return `${window.__programaAtual?.()}|${h}|${(window.__noticias?.geradoEm)||""}`}
+window.__marcar=()=>marcar();
+function marcar(){document.querySelectorAll(".pv [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===lista[i]?.id))}
 function info(){
   const v=lista[i];if(!v)return;
   $("now-title").innerHTML=`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener">${esc(v.titulo)}</a>`;
   const dt=new Date(v.data).toLocaleDateString("pt-PT",{day:"numeric",month:"short"});
-  $("now-time").textContent=`No ar · ${v.canal} · ${dt} · vídeo ${i+1} de ${lista.length}`;
+  const margem=v.regional||v.local?"Regional":"Nacional";
+  $("now-time").textContent=`No ar · ${prog?prog+" · ":""}${margem} · ${v.canal} · ${dt} · vídeo ${i+1} de ${lista.length}`;
+  marcar();
 }
 function tocar(k){
-  if(!lista.length)return;
+  if(!lista.length||!player)return;
   i=(k+lista.length)%lista.length;info();
   player.loadVideoById(lista[i].id);
 }
-function seguinte(){
-  if(i+1>=lista.length&&window.__noticias?.videos?.length)lista=window.__noticias.videos.slice();
-  tocar(i+1);
+function seguinte(){tocar(i+1)}
+function verificar(){ // aos :02, ou quando muda o programa, troca a lista
+  const k=chaveAtual();if(k===chave)return;chave=k;
+  const nova=listaAtual();if(!nova.length)return;
+  lista=nova;tocar(0);
 }
 function arrancar(){
-  const vs=window.__noticias?.videos||[];
-  if(window.__tv||!vs.length)return;
-  lista=vs.slice();
-  window.__tv={som(){if(!player)return;mudo=!mudo;mudo?player.mute():(player.unMute(),player.playVideo());$("play").textContent=mudo?"Ligar som":"Tirar som"}};
+  if(window.__tv)return;
+  lista=listaAtual();chave=chaveAtual();
+  if(!lista.length)return;
+  window.__tv={som(){if(!player)return;mudo=!mudo;mudo?player.mute():(player.unMute(),player.playVideo());$("play").textContent=mudo?"Ligar som":"Tirar som"},
+    ver(id){const k=lista.findIndex(v=>v.id===id);if(k>=0)tocar(k);else{const v=(window.__videosDaHora?.(prog)||[]).find(x=>x.id===id);if(v){lista=window.__videosDaHora(prog);tocar(lista.indexOf(v))}}
+      document.querySelector(".player")?.scrollIntoView({block:"nearest",behavior:"smooth"})}};
   $("yt").classList.add("on");$("badge").textContent="NO AR";
   $("play").textContent="Ligar som";$("next").hidden=false;$("next").onclick=seguinte;
   info();
   const go=()=>{player=new YT.Player("yt-frame",{videoId:lista[0].id,host:"https://www.youtube-nocookie.com",
     playerVars:{autoplay:1,mute:1,playsinline:1,rel:0,modestbranding:1},
-    events:{onReady:e=>{e.target.mute();e.target.playVideo()},
+    events:{onReady:e=>{e.target.mute();e.target.playVideo();marcar()},
       onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)seguinte();if(e.data===YT.PlayerState.PLAYING)falhas=0},
       onError:()=>{if(++falhas<lista.length)seguinte()}}})};
   $("yt").innerHTML='<div id="yt-frame"></div>';
   if(window.YT?.Player)go();else{window.onYouTubeIframeAPIReady=go;const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";document.head.appendChild(t)}
+  setInterval(()=>{verificar();marcar()},15000);
 }
-window.addEventListener("noticias",arrancar);
+window.addEventListener("noticias",()=>{if(window.__tv)verificar();else arrancar()});
 if(window.__noticias)arrancar();
 }
 </script>

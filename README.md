@@ -11,10 +11,17 @@ Recolhe notícias automaticamente de várias fontes, junta as repetidas, arruma-
 | Google Notícias · Régua, Lamego, Alijó, Sabrosa… | pesquisa | Douro Sul / Baixo Corgo |
 | Google Notícias · Douro Superior | pesquisa | Tabuaço, Armamar, Pesqueira, Foz Côa, Moncorvo… |
 | Google Notícias · Vinho e turismo | pesquisa | Vai direto para a rubrica **Douro Vinhateiro** |
-| YouTube (desligado) | feed de canal | Vídeos de canais escolhidos (câmaras, UTAD…) |
+| YouTube | feed de canal | Vídeos para o ecrã Em direto e para os programas da grelha |
 
 Para acrescentar uma fonte, copie um bloco em `fontes.json`. Para desligar, `"ativa": false`.
 Palavras a excluir (ruído) ficam em `"excluir"`; concelhos reconhecidos em `"regiao"`.
+
+## Vídeos nos programas da grelha
+O programa que está a dar na grelha **Hoje na DouroAlive** mostra vídeos de notícias do YouTube sobre o seu tema (ex.: Mulher → saúde, beleza, moda), e o ecrã Em direto passa-os em sequência.
+- **Troca aos :02**: o conjunto de vídeos muda de hora a hora, sempre às 8h02, 9h02, 10h02… (hora de Lisboa). Quem faz a troca é o próprio site, por isso acontece à hora certa mesmo que o GitHub atrase a recolha.
+- **Duas margens**: os vídeos alternam um regional e um nacional; em cada hora começa pela outra margem.
+- **Temas**: em `fontes.json`, `programasVideo` (palavras de cada programa). Canais com `programas` só aparecem nesses programas (ex.: RTP zigzag só no Kuala). Acidentes e crimes só entram nos jornais.
+- **Pesquisa no YouTube (opcional)**: com uma chave gratuita da YouTube Data API guardada no GitHub como segredo `YOUTUBE_API_KEY`, cada programa passa também a ter resultados de pesquisa (campo `pesquisa`), renovados a cada 5 horas para não passar a quota grátis.
 
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
@@ -32,5 +39,5 @@ node agregador.mjs --fixtures fixtures   # teste sem internet
 Precisa de Node 18 ou mais recente.
 
 ## Atualização automática
-- **GitHub (grátis):** `.github/workflows/noticias.yml` corre a cada 30 minutos e publica `publico/` no GitHub Pages. Depois aponta-se `o domínio do canal` para lá.
+- **GitHub (grátis):** `.github/workflows/noticias.yml` corre aos :02 e aos :32 de cada hora e publica `publico/` no GitHub Pages. Depois aponta-se `o domínio do canal` para lá.
 - **Railway (pago, ~5 USD/mês):** um serviço com cron `*/30 * * * *` a correr `node agregador.mjs` e a servir `publico/`.
