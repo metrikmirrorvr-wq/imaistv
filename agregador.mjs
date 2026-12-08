@@ -155,18 +155,28 @@ function intercalar(regionais, nacionais) {
   }
   return out;
 }
+const VERSAO_PESQUISA = 2; // mudar quando as regras de filtragem mudam, para não reaproveitar resultados antigos
+// Sinais de conteúdo brasileiro (a pesquisa do YouTube mistura muito Brasil, mesmo pedindo Portugal)
+const BRASIL = ["brasil", "brasileir*", "lula", "bolsonaro", "stf", "sbt", "globo", "record tv", "r$", "sao paulo", "rio de janeiro", "minas gerais", "bahia", "nordeste", "uol", "cbn", "band"];
 async function pesquisarYoutube(chave, consulta, agora) {
   const p = new URLSearchParams({
-    part: "snippet", type: "video", q: consulta, maxResults: "12", regionCode: "PT", relevanceLanguage: "pt",
+    part: "snippet", type: "video", q: consulta, maxResults: "25", regionCode: "PT", relevanceLanguage: "pt",
     safeSearch: "strict", videoEmbeddable: "true", order: "relevance",
     publishedAfter: new Date(agora.getTime() - 10 * 864e5).toISOString(), key: chave,
   });
   const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${p}`);
   if (!r.ok) throw new Error(`YouTube API HTTP ${r.status}`);
   const j = await r.json();
-  return (j.items || []).filter((x) => x.id?.videoId).map((x) => ({
+  const itens = (j.items || []).filter((x) => x.id?.videoId);
+  if (!itens.length) return [];
+  // Língua de cada vídeo (custa 1 ponto por cada 50 vídeos): só fica português de Portugal
+  const q2 = new URLSearchParams({ part: "snippet", id: itens.map((x) => x.id.videoId).join(","), key: chave });
+  const r2 = await fetch(`https://www.googleapis.com/youtube/v3/videos?${q2}`);
+  const lingua = {};
+  if (r2.ok) for (const v of (await r2.json()).items || []) lingua[v.id] = (v.snippet.defaultAudioLanguage || v.snippet.defaultLanguage || "").toLowerCase();
+  return itens.map((x) => ({
     id: x.id.videoId, titulo: limparHtml(x.snippet.title), canal: limparHtml(x.snippet.channelTitle),
-    data: x.snippet.publishedAt, _desc: limparHtml(x.snippet.description || ""),
+    data: x.snippet.publishedAt, _desc: limparHtml(x.snippet.description || ""), _lingua: lingua[x.id.videoId] || "",
   }));
 }
 async function anteriores(cfg) { // resultados de pesquisas anteriores (poupa a quota diária da API do YouTube)
@@ -211,22 +221,31 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
     let pesquisados = [], pesquisadoEm = null;
     if (chave && p.pesquisa && !erroApi) {
       const ant = antes[nome];
-      if (ant?.pesquisadoEm && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5) {
+      if (ant?.pesquisadoEm && ant.versao === VERSAO_PESQUISA && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5) {
         pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm;
       } else {
         try {
           const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
-          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora)))).flat().filter((v) => contar(norm(v.titulo), SENSIVEIS) === 0 || p.permitirOcorrencias)
-            .map(({ _desc, ...v }) => {
-              const t = norm(`${v.titulo} ${_desc}`);
+          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora)))).flat()
+            .map((v) => {
+              const t = norm(`${v.titulo} ${v._desc}`);
               // com maiúscula, para "Chaves" (cidade) não apanhar "chaves" (do carro)
-              const orig = `${v.titulo} ${_desc}`;
-              const local = regiao.filter((l) => l.length > 4).find((l) => new RegExp(`(^|[^\\p{L}])${l}([^\\p{L}]|$)`, "u").test(orig)) || "";
-              return { ...v, regional: !!p.soRegional, local: (cfg.aliases || {})[local] || local, pesquisa: true, _t: t };
+              const orig = `${v.titulo} ${v._desc}`;
+              let local = regiao.filter((l) => l.length > 4).find((l) => new RegExp(`(^|[^\\p{L}])${l}([^\\p{L}]|$)`, "u").test(orig)) || "";
+              // "Chaves" também é o nome de uma série mexicana: só conta com outro sinal da região
+              if (local === "Chaves" && !/Flavi|Desportivo de Chaves|GD Chaves|Trás-os-Montes|Vila Real|Barroso|Tâmega/.test(orig)) local = "";
+              return { ...v, local: (cfg.aliases || {})[local] || local, _t: t };
             })
-            // no regional, só fica o que fala mesmo da região (e nada de Vila Real de Santo António, Brasil, etc.)
-            .filter((v) => !p.soRegional || (v.local && !excluir.some((x) => v._t.includes(x))))
-            .map(({ _t, ...v }) => v);
+            .filter((v) => {
+              if (/[^\u0000-ɏḀ-ỿ -⯿️\u{1F000}-\u{1FFFF}]/u.test(v.titulo)) return false; // outras escritas (chinês, árabe…)
+              if (v._lingua && !(v._lingua === "pt" || v._lingua === "pt-pt")) return false; // inglês, espanhol, pt-BR…
+              if (contar(norm(v.titulo), BRASIL) > 0 || excluir.some((x) => v._t.includes(x))) return false;
+              if (!p.permitirOcorrencias && contar(norm(v.titulo), SENSIVEIS) > 0) return false;
+              if (p.soRegional) return !!v.local; // regional: tem de falar de um concelho da região
+              if (!v._lingua && !v.local) return false; // sem língua indicada, só se falar da região
+              return !termos.length || contar(norm(v.titulo), termos) > 0; // tem de bater com o tema no título
+            })
+            .map(({ _t, _desc, _lingua, ...v }) => ({ ...v, regional: !!p.soRegional || !!v.local, pesquisa: true }));
           pesquisadoEm = agora.toISOString(); pesquisas++;
         } catch (e) { erroApi = String(e.message || e); }
       }
@@ -241,7 +260,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
         .map(({ _desc, _programas, _noticiario, ...v }) => ({ ...v, geral: true }));
       lista = lista.concat(intercalar(ordenar(gerais.filter(ehRegional)), ordenar(gerais.filter((v) => !ehRegional(v)))));
     }
-    out[nome] = { doTema, videos: lista.slice(0, max), ...(pesquisadoEm ? { pesquisadoEm } : {}) };
+    out[nome] = { doTema, videos: lista.slice(0, max), ...(pesquisadoEm ? { pesquisadoEm, versao: VERSAO_PESQUISA } : {}) };
   }
   if (chave) estado.push({ id: "yt-api", nome: "Pesquisa YouTube", ok: !erroApi, ...(erroApi ? { erro: erroApi } : { aceites: pesquisas, recebidas: pesquisas }) });
   return out;
