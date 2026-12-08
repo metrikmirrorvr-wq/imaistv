@@ -1,0 +1,14 @@
+# Temporário: testa canais e vídeos por programa a partir do ramo de trabalho (não publica nada).
+name: Teste vídeos
+on:
+  push:
+    branches: ["claude/**"]
+permissions: { contents: read }
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node ferramentas/descobrir-canais.mjs $(cat ferramentas/handles.txt)
