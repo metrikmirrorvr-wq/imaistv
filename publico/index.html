@@ -70,6 +70,15 @@ nav a.on{background:#00d7e5;color:#071628}
 .slot.live time{color:var(--live)}
 .prog{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--live)}
+.slots{max-height:640px;overflow-y:auto;overscroll-behavior:contain}
+.slot.nt{padding-block:4px}
+.slot.nt>div>b{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.slot.nt time{font-size:12px}
+.slot.nt>div>b::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.slot.nt.nacional>div>b::before{background:var(--ink)}
+.slot.nt.regional>div>b::before{background:#00d7e5}
+.slot.nt.live{padding-block:9px}
+.volta{display:block;font-size:12px;color:var(--live);margin-top:2px}
 .pv{margin-top:12px}
 .pv-h{margin:0 0 6px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pv ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -321,42 +330,67 @@ function videosDaHora(nome){
   for(let k=0;k<Math.max(x.length,y.length);k++){if(x[k])out.push(x[k]);if(y[k])out.push(y[k])}
   return out;
 }
-window.__videosDaHora=videosDaHora;window.__programaAtual=()=>PROGS[programaAtual()][1];
+// ---- Noticiário de hora a hora: começa aos :02 e dura NOTICIARIO_MIN minutos; alterna nacional (horas ímpares) e regional (horas pares) ----
+const NOTICIARIO_MIN=10;
+const tipoNoticiario=h=>h%2?"nacional":"regional";
+const nomeNoticiario=h=>`Noticiário ${tipoNoticiario(h)}`;
+function noticiarioAgora(){const m=lisboa().min,h=Math.floor(m/60),r=m%60;return r>=2&&r<2+NOTICIARIO_MIN?h:-1}
+// o que está no ar: o noticiário (se houver vídeos) ou o programa da grelha
+function noAr(){
+  const h=noticiarioAgora();
+  if(h>=0&&videosDaHora(nomeNoticiario(h)).length)return{nome:nomeNoticiario(h),hora:h,noticiario:true};
+  return{nome:PROGS[programaAtual()][1],noticiario:false};
+}
+window.__videosDaHora=videosDaHora;window.__programaAtual=()=>noAr().nome;
 const escH=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function blocoVideos(nome){
+function blocoVideos(nome,noticiario){
   const vs=videosDaHora(nome);if(!vs.length)return"";
   const{h,prox}=blocoHora();const reg=v=>v.regional||!!v.local;
   const doTema=window.__noticias.programas[nome].doTema||0;
-  return `<div class="pv"><p class="pv-h">Vídeos das ${h}h02 · trocam às ${prox}h02</p>
+  return `<div class="pv"><p class="pv-h">${noticiario?`${vs.length} vídeos · até às ${h}h${String(2+NOTICIARIO_MIN).padStart(2,"0")}`:`Vídeos das ${h}h02 · trocam às ${prox}h02`}</p>
     <ul>${vs.slice(0,4).map(v=>`<li><button type="button" data-v="${escH(v.id)}" title="${escH(v.titulo)}"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" loading="lazy" width="96" height="54"><span><b>${escH(v.titulo)}</b><small><i class="mg ${reg(v)?"r":"n"}">${reg(v)?"Regional":"Nacional"}</i> ${escH(v.canal)}</small></span></button></li>`).join("")}</ul>
-    ${doTema<2?`<p class="pv-n">Ainda há poucos vídeos sobre este tema; mostramos também notícias gerais.</p>`:""}</div>`;
+    ${!noticiario&&doTema<2?`<p class="pv-n">Ainda há poucos vídeos sobre este tema; mostramos também notícias gerais.</p>`:""}</div>`;
+}
+// Grelha do dia, das 07h às 07h: programas + um noticiário a cada hora (aos :02)
+function itensDoDia(){
+  const dia=m=>(m-420+1440)%1440;
+  const itens=PROGS.map((p,i)=>({t:p[0],m:toMin(p[0]),nome:p[1],desc:p[2],prog:i}));
+  for(let h=0;h<24;h++)itens.push({t:`${String(h).padStart(2,"0")}:02`,m:h*60+2,nome:nomeNoticiario(h),desc:h%2?"Notícias do país e do mundo":"Notícias do Douro e Trás-os-Montes",hora:h,noticiario:true});
+  return itens.sort((a,b)=>dia(a.m)-dia(b.m));
 }
 function render(){
   const d=new Date(),n=lisboa().min;
   document.getElementById("today").textContent=d.toLocaleDateString("pt-PT",{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Lisbon"});
-  const cur=programaAtual();
+  const cur=programaAtual(),ar=noAr();
+  const dia=m=>(m-420+1440)%1440,agora=dia(n);
   const ul=document.getElementById("slots");ul.innerHTML="";
-  PROGS.forEach((p,i)=>{
+  itensDoDia().forEach(it=>{
     const li=document.createElement("li");
-    li.className="slot"+(i<cur?" past":i===cur?" live":"");
-    let bar="";
-    if(i===cur){
-      const s=toMin(p[0]),e=i+1<PROGS.length?toMin(PROGS[i+1][0]):1440+toMin(PROGS[0][0]);
+    const vivo=ar.noticiario?it.noticiario&&it.hora===ar.hora:it.prog===cur;
+    const passado=!vivo&&(it.noticiario?dia(it.m+NOTICIARIO_MIN)<=agora:it.prog!==undefined&&dia(it.m)<agora&&it.prog!==cur);
+    li.className="slot"+(it.noticiario?" nt "+tipoNoticiario(it.hora):"")+(vivo?" live":passado?" past":"");
+    let extra="";
+    if(vivo&&!it.noticiario){
+      const p=PROGS[cur],s=toMin(p[0]),e=cur+1<PROGS.length?toMin(PROGS[cur+1][0]):1440+toMin(PROGS[0][0]);
       const nn=n<s?n+1440:n;const pct=Math.max(0,Math.min(100,(nn-s)/(e-s)*100));
-      bar=`<div class="prog"><i style="width:${pct}%"></i></div>`+blocoVideos(p[1]);
+      extra=`<div class="prog"><i style="width:${pct}%"></i></div>`+blocoVideos(p[1]);
     }
-    li.innerHTML=`<time>${p[0]}</time><div><b>${p[1]}</b><em>${p[2]}</em>${bar}</div>`;
+    if(vivo&&it.noticiario){const pct=Math.max(0,Math.min(100,(n%60-2)/NOTICIARIO_MIN*100));extra=`<div class="prog"><i style="width:${pct}%"></i></div>`+blocoVideos(it.nome,true)}
+    if(!vivo&&it.prog===cur&&ar.noticiario)extra=`<em class="volta">Continua depois do noticiário</em>`;
+    li.innerHTML=`<time>${it.t}</time><div><b>${escH(it.nome)}</b>${it.noticiario&&!vivo?"":`<em>${escH(it.desc)}</em>`}${extra}</div>`;
     ul.appendChild(li);
   });
   const c=PROGS[cur],nx=PROGS[(cur+1)%PROGS.length];
   if(!window.__tv){
-  document.getElementById("now-title").textContent=c[1];
+  document.getElementById("now-title").textContent=ar.nome;
   document.getElementById("now-time").textContent=`A dar agora · a seguir ${nx[0]} ${nx[1]}`;}
-  window.__now=c[1];
+  window.__now=ar.nome;
   window.__marcar?.();
+  const live=ul.querySelector(".live");if(live&&!render.feito){render.feito=1;ul.scrollTop=Math.max(0,live.offsetTop-ul.offsetTop-60)}
 }
 document.getElementById("slots").addEventListener("click",ev=>{const b=ev.target.closest("[data-v]");if(b&&window.__tv)window.__tv.ver(b.dataset.v)});
 window.addEventListener("noticias",render);
+setInterval(()=>{const k=noAr().nome;if(k!==render.ultimo){render.ultimo=k;render()}},5000);
 render();setInterval(render,30000);
 
 const RUB=[

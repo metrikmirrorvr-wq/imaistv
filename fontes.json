@@ -70,7 +70,8 @@
       "canalId": "UCIM-wfyv9hg2oEiA81mQc2A",
       "regional": false,
       "maxVideos": 8,
-      "ativa": true
+      "ativa": true,
+      "noticiario": "nacional"
     },
     {
       "id": "yt-sic",
@@ -79,7 +80,8 @@
       "canalId": "UCimBp0frQrASSsIFERs8vsw",
       "regional": false,
       "maxVideos": 8,
-      "ativa": true
+      "ativa": true,
+      "noticiario": "nacional"
     },
     {
       "id": "yt-observador",
@@ -88,7 +90,8 @@
       "canalId": "UC35F6ktZodINwjQZjuwLcjg",
       "regional": false,
       "ativa": true,
-      "maxVideos": 6
+      "maxVideos": 6,
+      "noticiario": "nacional"
     },
     {
       "id": "yt-euronews",
@@ -97,7 +100,8 @@
       "canalId": "UCUmEPYxmnyQDeRUcFkslmQw",
       "regional": false,
       "ativa": true,
-      "maxVideos": 6
+      "maxVideos": 6,
+      "noticiario": "nacional"
     },
     {
       "id": "yt-antena1",
@@ -454,8 +458,23 @@
   "maxVideosPorPrograma": 12,
   "minVideosPorPrograma": 4,
   "maxIdadeVideosProgramaDias": 10,
-  "horasEntrePesquisas": 5,
+  "horasEntrePesquisas": 6,
   "programasVideo": {
+    "Noticiário nacional": {
+      "soNoticiario": "nacional",
+      "permitirOcorrencias": true,
+      "semCompletar": true
+    },
+    "Noticiário regional": {
+      "soRegional": true,
+      "permitirOcorrencias": true,
+      "semCompletar": true,
+      "horasEntrePesquisas": 2,
+      "pesquisa": [
+        "notícias \"Vila Real\" | Douro | Lamego | Régua",
+        "notícias Chaves | Bragança | \"Trás-os-Montes\" | Mirandela"
+      ]
+    },
     "Jornal da Manhã": {
       "permitirOcorrencias": true,
       "pesquisa": "notícias Trás-os-Montes Douro"
@@ -603,5 +622,6 @@
       ],
       "pesquisa": "festas eventos noite Norte Portugal"
     }
-  }
+  },
+  "_notaNoticiarios": "Noticiário de hora a hora (aos :02, alterna nacional e regional). Nacional: canais com \"noticiario\": \"nacional\". Regional: vídeos de qualquer canal que falem de um concelho da região, mais pesquisas no YouTube (renovadas de 2 em 2 horas)."
 }

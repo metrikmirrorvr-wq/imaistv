@@ -1,0 +1,18 @@
+# Temporário: corre o agregador a partir do ramo de trabalho e mostra os noticiários (não publica nada).
+name: Teste vídeos
+on:
+  push:
+    branches: ["claude/**"]
+permissions: { contents: read }
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node agregador.mjs --saida /tmp/n.json
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      - run: node -e 'const d=require("/tmp/n.json");for(const [k,v] of Object.entries(d.programas)){console.log(`## ${k}: ${v.doTema} do tema`);for(const x of v.videos)console.log(`  ${x.regional||x.local?"R":"N"}${x.pesquisa?"p":" "} ${x.data.slice(0,10)} ${x.canal} | ${x.titulo}`)}'

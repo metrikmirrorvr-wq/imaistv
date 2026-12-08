@@ -177,6 +177,7 @@ async function anteriores(cfg) { // resultados de pesquisas anteriores (poupa a 
 export async function videosPorPrograma(cfg, todos, agora, estado = []) {
   const progs = cfg.programasVideo || {};
   const regiao = cfg.regiao || [];
+  const excluir = (cfg.excluir || []).map(norm);
   const chave = process.env.YOUTUBE_API_KEY;
   const antes = chave ? await anteriores(cfg) : {};
   const idade = cfg.maxIdadeVideosProgramaDias ?? 10;
@@ -197,8 +198,10 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
   const ehRegional = (v) => v.regional || !!v.local;
   for (const [nome, p] of Object.entries(progs)) {
     const termos = [...(p.termos || []), ...(p.usarRubrica ? (cfg.rubricas || {})[nome] || [] : [])];
-    const candidatos = todos.filter((v) => recentes(v) && (!v._programas || v._programas.includes(nome)));
+    const candidatos = todos.filter((v) => recentes(v) && (!v._programas || v._programas.includes(nome) || p.soRegional));
     const tema = candidatos.filter((v) => {
+      if (p.soNoticiario) return v._noticiario === p.soNoticiario && !ehRegional(v); // noticiário nacional: só canais de notícias
+      if (p.soRegional) return ehRegional(v); // noticiário regional: tudo o que é da região, de qualquer canal
       if (p.soCanais) return v._programas?.includes(nome);
       if (v._programas?.includes(nome)) return true;
       if (!termos.length) return !v._programas; // jornais: todas as notícias em vídeo
@@ -208,28 +211,34 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
     let pesquisados = [], pesquisadoEm = null;
     if (chave && p.pesquisa && !erroApi) {
       const ant = antes[nome];
-      if (ant?.pesquisadoEm && agora - Date.parse(ant.pesquisadoEm) < (cfg.horasEntrePesquisas ?? 5) * 36e5) {
+      if (ant?.pesquisadoEm && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5) {
         pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm;
       } else {
         try {
-          pesquisados = (await pesquisarYoutube(chave, p.pesquisa, agora)).filter((v) => contar(norm(v.titulo), SENSIVEIS) === 0 || p.permitirOcorrencias)
+          const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
+          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora)))).flat().filter((v) => contar(norm(v.titulo), SENSIVEIS) === 0 || p.permitirOcorrencias)
             .map(({ _desc, ...v }) => {
               const t = norm(`${v.titulo} ${_desc}`);
-              const local = regiao.filter((l) => l.length > 4).find((l) => temPalavra(t, l)) || "";
-              return { ...v, regional: false, local: (cfg.aliases || {})[local] || local, pesquisa: true };
-            });
+              // com maiúscula, para "Chaves" (cidade) não apanhar "chaves" (do carro)
+              const orig = `${v.titulo} ${_desc}`;
+              const local = regiao.filter((l) => l.length > 4).find((l) => new RegExp(`(^|[^\\p{L}])${l}([^\\p{L}]|$)`, "u").test(orig)) || "";
+              return { ...v, regional: !!p.soRegional, local: (cfg.aliases || {})[local] || local, pesquisa: true, _t: t };
+            })
+            // no regional, só fica o que fala mesmo da região (e nada de Vila Real de Santo António, Brasil, etc.)
+            .filter((v) => !p.soRegional || (v.local && !excluir.some((x) => v._t.includes(x))))
+            .map(({ _t, ...v }) => v);
           pesquisadoEm = agora.toISOString(); pesquisas++;
         } catch (e) { erroApi = String(e.message || e); }
       }
     }
     const vistos = new Set();
     const novo = (v) => { const t = norm(v.titulo).replace(/[^a-z0-9]/g, ""); if (vistos.has(v.id) || vistos.has(t)) return false; vistos.add(v.id); vistos.add(t); return true; };
-    const unicos = [...tema.map(({ _desc, _programas, ...v }) => v), ...pesquisados].filter(novo);
+    const unicos = [...tema.map(({ _desc, _programas, _noticiario, ...v }) => v), ...pesquisados].filter(novo);
     let lista = intercalar(ordenar(unicos.filter(ehRegional)), ordenar(unicos.filter((v) => !ehRegional(v))));
     const doTema = lista.length;
     if (!p.semCompletar && lista.length < (cfg.minVideosPorPrograma ?? 4)) { // poucos vídeos do tema: completa com notícias gerais
       const gerais = todos.filter((v) => recentes(v) && !v._programas && contar(norm(v.titulo), SENSIVEIS) === 0 && novo(v))
-        .map(({ _desc, _programas, ...v }) => ({ ...v, geral: true }));
+        .map(({ _desc, _programas, _noticiario, ...v }) => ({ ...v, geral: true }));
       lista = lista.concat(intercalar(ordenar(gerais.filter(ehRegional)), ordenar(gerais.filter((v) => !ehRegional(v)))));
     }
     out[nome] = { doTema, videos: lista.slice(0, max), ...(pesquisadoEm ? { pesquisadoEm } : {}) };
@@ -267,7 +276,7 @@ export async function agregar(cfg, agora = new Date()) {
         const local = regiao.filter((l) => l.length > 4).find((l) => temPalavra(texto, l)) || "";
         const v = { id: it.videoId, titulo, canal: f.nome, data: data.toISOString(), regional: !!f.regional, local: (cfg.aliases || {})[local] || local };
         // Canais temáticos (com "programas") só servem os programas indicados; os de notícias servem tudo
-        todosVideos.push({ ...v, _desc: descricao, _programas: f.programas || null });
+        todosVideos.push({ ...v, _desc: descricao, _programas: f.programas || null, _noticiario: f.noticiario || "" });
         if (!f.programas && aceites < (f.maxVideos ?? 8)) videos.push(v);
         aceites++;
       }
