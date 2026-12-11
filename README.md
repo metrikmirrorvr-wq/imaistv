@@ -48,4 +48,5 @@ Precisa de Node 18 ou mais recente.
 
 ## Atualização automática
 - **GitHub (grátis):** `.github/workflows/noticias.yml` corre aos :02 e aos :32 de cada hora e publica `publico/` no GitHub Pages. Depois aponta-se `o domínio do canal` para lá.
+- **Relógio:** o `schedule` do GitHub falhava muito (chegou a passar 12 h sem atualizar). `.github/workflows/relogio.yml` fica ligado ~5h45, lança `noticias.yml` aos :02 e :32 e no fim lança-se a si próprio. Para o parar: Actions > Relógio > Disable workflow. Se a cadeia parar, o cron de 3 em 3 horas volta a ligá-lo.
 - **Railway (pago, ~5 USD/mês):** um serviço com cron `*/30 * * * *` a correr `node agregador.mjs` e a servir `publico/`.
