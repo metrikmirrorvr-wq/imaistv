@@ -500,6 +500,19 @@
         "\"Alto Douro Vinhateiro\" património mundial",
         "Douro paisagem socalcos | Pinhão | \"Vale do Douro\" | rabelo",
         "\"Vale do Côa\" | \"Foz Côa\" gravuras património"
+      ],
+      "excluir": [
+        "terreno*",
+        "venda",
+        "vende*",
+        "imobiliari*",
+        "realty",
+        "moradia*",
+        "quintinha",
+        "for sale",
+        "shorts",
+        "travelshorts",
+        "short"
       ]
     },
     "Jornal da Manhã": {

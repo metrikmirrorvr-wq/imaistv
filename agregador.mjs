@@ -217,7 +217,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
       if (v._programas?.includes(nome)) return true;
       if (!termos.length) return !v._programas; // jornais: todas as notícias em vídeo
       return contar(norm(v.titulo), termos) > 0; // só o título: as descrições trazem texto genérico do canal
-    }).filter((v) => p.permitirOcorrencias || contar(norm(v.titulo), SENSIVEIS) === 0);
+    }).filter((v) => (p.permitirOcorrencias || contar(norm(v.titulo), SENSIVEIS) === 0) && !(p.excluir && contar(norm(v.titulo), p.excluir) > 0));
     // Pesquisa no YouTube (só com chave de API): renova cada programa no máximo a cada N horas
     let pesquisados = [], pesquisadoEm = null;
     if (chave && p.pesquisa && !erroApi) {
@@ -242,6 +242,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
               if (v._lingua && !(v._lingua === "pt" || v._lingua === "pt-pt")) return false; // inglês, espanhol, pt-BR…
               if (contar(norm(v.titulo), BRASIL) > 0 || excluir.some((x) => v._t.includes(x))) return false;
               if (!p.permitirOcorrencias && contar(norm(v.titulo), SENSIVEIS) > 0) return false;
+              if (p.excluir && contar(norm(v.titulo), p.excluir) > 0) return false; // palavras proibidas só neste programa
               if (p.soRegional) return !!v.local; // regional: tem de falar de um concelho da região
               // Nos outros programas a pesquisa só acrescenta vídeos da região (o resto vinha com muito ruído: Brasil, música gerada, etc.)
               if (!v.local) return false;
