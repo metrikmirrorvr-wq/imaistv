@@ -515,6 +515,53 @@
         "short"
       ]
     },
+    "Douro em Documentário": {
+      "_nota": "Noite: documentários longos (mais de 20 min) sobre o Douro. Pesquisa nos últimos 5 anos, 1 vez por dia.",
+      "semNoticias": true,
+      "semCompletar": true,
+      "pesquisaDias": 1825,
+      "horasEntrePesquisas": 24,
+      "duracao": "long",
+      "termos": [
+        "douro",
+        "vinhateiro",
+        "patrimonio",
+        "unesco",
+        "socalco*",
+        "pinhao",
+        "coa",
+        "vindima*",
+        "miradouro*",
+        "cruzeiro*",
+        "rabelo*",
+        "comboio historico",
+        "quinta*",
+        "documentario*",
+        "reportagem",
+        "historia"
+      ],
+      "excluir": [
+        "terreno*",
+        "venda",
+        "vende*",
+        "imobiliari*",
+        "realty",
+        "moradia*",
+        "quintinha",
+        "for sale",
+        "shorts",
+        "travelshorts",
+        "short",
+        "live",
+        "direto",
+        "em direto",
+        "missa"
+      ],
+      "pesquisa": [
+        "documentário Douro",
+        "Douro reportagem vinho história | \"rio Douro\" documentário | \"Trás-os-Montes\" documentário"
+      ]
+    },
     "Jornal da Manhã": {
       "permitirOcorrencias": true,
       "pesquisa": "notícias Trás-os-Montes Douro"

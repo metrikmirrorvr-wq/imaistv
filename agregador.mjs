@@ -158,12 +158,13 @@ function intercalar(regionais, nacionais) {
 const VERSAO_PESQUISA = 3; // mudar quando as regras de filtragem mudam, para não reaproveitar resultados antigos
 // Sinais de conteúdo brasileiro (a pesquisa do YouTube mistura muito Brasil, mesmo pedindo Portugal)
 const BRASIL = ["brasil", "brasileir*", "lula", "bolsonaro", "stf", "sbt", "globo", "record tv", "r$", "sao paulo", "rio de janeiro", "minas gerais", "bahia", "nordeste", "uol", "cbn", "band"];
-async function pesquisarYoutube(chave, consulta, agora, dias = 10) {
+async function pesquisarYoutube(chave, consulta, agora, dias = 10, duracao = "") {
   const p = new URLSearchParams({
     part: "snippet", type: "video", q: consulta, maxResults: "25", regionCode: "PT", relevanceLanguage: "pt",
     safeSearch: "strict", videoEmbeddable: "true", order: "relevance",
     publishedAfter: new Date(agora.getTime() - dias * 864e5).toISOString(), key: chave,
   });
+  if (duracao) p.set("videoDuration", duracao); // "long" = mais de 20 minutos
   const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${p}`);
   if (!r.ok) throw new Error(`YouTube API HTTP ${r.status}`);
   const j = await r.json();
@@ -227,7 +228,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
       } else {
         try {
           const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
-          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora, p.pesquisaDias ?? 10)))).flat()
+          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora, p.pesquisaDias ?? 10, p.duracao)))).flat()
             .map((v) => {
               const t = norm(`${v.titulo} ${v._desc}`);
               // com maiúscula, para "Chaves" (cidade) não apanhar "chaves" (do carro)
