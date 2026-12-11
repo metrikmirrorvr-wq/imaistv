@@ -31,6 +31,10 @@ A pesquisa no YouTube só aceita vídeos em português de Portugal que falem de 
 
 Todas as horas, logo a seguir ao noticiário (das hh:12 às hh:27), passam 15 minutos de vídeos de divulgação do Douro. Os vídeos vêm da pesquisa no YouTube (programa "Douro Património da Humanidade" em `programasVideo`): não precisam de ser recentes (últimos 5 anos, `pesquisaDias`), a pesquisa renova-se uma vez por dia e ficam de fora as notícias do dia (`semNoticias`) e títulos com palavras de `excluir` (imobiliário, shorts). A duração está em `DPH_MIN` no `publico/index.html`.
 
+## Grelha da semana e do fim de semana
+
+Em `publico/index.html`, `GRELHAS.semana` (segunda a sexta) e `GRELHAS.fimDeSemana` (sábado e domingo), divididas em partes do dia (`PARTES`): de manhã notícias e agenda, à tarde turismo e cultura, à noite informação e documentários. Ao fim de semana há menos informação (sem Jornal + nem Jornal da Noite) e mais turismo, vinho e documentários. A grelha de um dia vai das 07h às 07h: a madrugada de sábado ainda é a grelha de sexta. "Douro em Documentário" usa a pesquisa do YouTube só com vídeos longos (`"duracao": "long"`, mais de 20 minutos).
+
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
 As palavras-chave de cada tema estão no topo de `agregador.mjs` (secção "categorias").
