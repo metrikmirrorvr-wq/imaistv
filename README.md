@@ -27,6 +27,10 @@ O programa que está a dar na grelha **Hoje na DouroAlive** mostra vídeos de no
 A cada hora, aos :02 (8h02, 9h02…), entra na grelha um **noticiário** de 10 minutos, a alternar: horas ímpares **nacional** (RTP Notícias, SIC Notícias, Observador, Euronews), horas pares **regional** (vídeos que falam de um concelho da região, de qualquer canal, mais pesquisas no YouTube). Depois o programa continua. A duração está em `NOTICIARIO_MIN` no `publico/index.html`.
 A pesquisa no YouTube só aceita vídeos em português de Portugal que falem de um concelho da região (a pesquisa geral trazia muito conteúdo brasileiro e de outras línguas).
 
+## Douro Património da Humanidade
+
+Todas as horas, logo a seguir ao noticiário (das hh:12 às hh:27), passam 15 minutos de vídeos de divulgação do Douro. Os vídeos vêm da pesquisa no YouTube (programa "Douro Património da Humanidade" em `programasVideo`): não precisam de ser recentes (últimos 5 anos, `pesquisaDias`), a pesquisa renova-se uma vez por dia e ficam de fora as notícias do dia (`semNoticias`) e títulos com palavras de `excluir` (imobiliário, shorts). A duração está em `DPH_MIN` no `publico/index.html`.
+
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
 As palavras-chave de cada tema estão no topo de `agregador.mjs` (secção "categorias").
