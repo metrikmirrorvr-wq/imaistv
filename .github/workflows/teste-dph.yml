@@ -10,6 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
+      - run: |
+          curl -sL -o /tmp/live.json "$(node -p 'require("./fontes.json").siteUrl')noticias.json"; node -e '
+          const j=require("/tmp/live.json");console.log("LIVE geradoEm",j.geradoEm);for(const [k,p] of Object.entries(j.programas||{}))console.log("LIVE",k,p.pesquisadoEm,p.versao,p.videos.length);console.log("LIVE ESTADO",JSON.stringify(j.fontes.filter(f=>f.id==="yt-api")))'
       - run: npm ci
       - run: node agregador.mjs --saida /tmp/n.json
         env:
