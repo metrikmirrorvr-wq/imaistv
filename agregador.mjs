@@ -221,10 +221,13 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
     }).filter((v) => (p.permitirOcorrencias || contar(norm(v.titulo), SENSIVEIS) === 0) && !(p.excluir && contar(norm(v.titulo), p.excluir) > 0));
     // Pesquisa no YouTube (só com chave de API): renova cada programa no máximo a cada N horas
     let pesquisados = [], pesquisadoEm = null;
-    if (chave && p.pesquisa && !erroApi) {
+    if (chave && p.pesquisa) {
       const ant = antes[nome];
-      if (ant?.pesquisadoEm && ant.versao === VERSAO_PESQUISA && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5) {
-        pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm;
+      const valido = ant?.pesquisadoEm && ant.versao === VERSAO_PESQUISA;
+      // se a API falhar (quota esgotada, etc.), mantém os resultados anteriores em vez de ficar sem vídeos
+      const reaproveitar = () => { if (valido) { pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm; } };
+      if (erroApi || (valido && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5)) {
+        reaproveitar();
       } else {
         try {
           const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
@@ -251,7 +254,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
             })
             .map(({ _t, _desc, _lingua, ...v }) => ({ ...v, regional: !!p.soRegional || !!v.local, pesquisa: true }));
           pesquisadoEm = agora.toISOString(); pesquisas++;
-        } catch (e) { erroApi = String(e.message || e); }
+        } catch (e) { erroApi = String(e.message || e); reaproveitar(); }
       }
     }
     const vistos = new Set();

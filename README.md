@@ -39,7 +39,8 @@ Em `publico/index.html`, `GRELHAS.semana` (segunda a sexta) e `GRELHAS.fimDeSema
 
 - **Música e Tradições** (programa e rubrica): bandas filarmónicas, ranchos folclóricos, gaiteiros, pauliteiros e festas. Pesquisa nos últimos 2 anos, 1 vez por dia.
 - **Agenda do Douro** (programa às 08:30 e secção "Agenda da semana" no site): as notícias com feiras, festas, festivais, concertos e exposições (palavras em `rubricas["Agenda do Douro"]`) dos últimos 10 dias, mais vídeos de eventos da região.
-- **Mulher**: 3 pesquisas com nomes da região (últimos 4 meses, de 12 em 12 horas).
+- **Mulher**: 3 pesquisas (saúde, beleza e moda, e mulheres da região), últimos 4 meses, de 12 em 12 horas. Aceita vídeos nacionais em português de Portugal com o tema no título (`aceitarNacional`), porque quase não há vídeos regionais, e já não completa com notícias gerais.
+- Se a API do YouTube falhar (por exemplo, quota esgotada), cada programa mantém os vídeos da pesquisa anterior.
 - Quota da API do YouTube: cerca de 7 500 pontos por dia em 10 000 (`horasEntrePesquisas` passou a 8 horas).
 
 ## Temas

@@ -307,14 +307,20 @@
       "restaurante*",
       "hote*",
       "alojamento",
-      "feira*",
       "mercado de natal",
       "turismo",
       "visita*",
       "rota ",
       "comercio tradicional",
       "atividades de natal",
-      "mercado*"
+      "mercado*",
+      "feira de",
+      "feira do",
+      "feira da",
+      "feiras",
+      "feira internacional",
+      "feira medieval",
+      "feira franca"
     ],
     "Fora de Horas": [
       "noite",
@@ -453,7 +459,6 @@
       "universidade fm"
     ],
     "Agenda do Douro": [
-      "feira*",
       "festival*",
       "concerto*",
       "exposic*",
@@ -471,7 +476,14 @@
       "desfile*",
       "atividades de natal",
       "animacao de natal",
-      "recital"
+      "recital",
+      "feira de",
+      "feira do",
+      "feira da",
+      "feiras",
+      "feira internacional",
+      "feira medieval",
+      "feira franca"
     ],
     "Música e Tradições": [
       "rancho*",
@@ -608,7 +620,6 @@
       "pesquisaDias": 30,
       "horasEntrePesquisas": 12,
       "termos": [
-        "feira*",
         "festa*",
         "festival*",
         "concerto*",
@@ -629,7 +640,14 @@
         "animacao",
         "natal em",
         "natal de",
-        "presepio*"
+        "presepio*",
+        "feira de",
+        "feira do",
+        "feira da",
+        "feiras",
+        "feira internacional",
+        "feira medieval",
+        "feira franca"
       ],
       "excluir": [
         "terreno*",
