@@ -246,7 +246,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
               if (p.excluir && contar(norm(v.titulo), p.excluir) > 0) return false; // palavras proibidas só neste programa
               if (p.soRegional) return !!v.local; // regional: tem de falar de um concelho da região
               // Nos outros programas a pesquisa só acrescenta vídeos da região (o resto vinha com muito ruído: Brasil, música gerada, etc.)
-              if (!v.local) return false;
+              if (!v.local && !p.aceitarNacional) return false;
               return !termos.length || contar(norm(v.titulo), termos) > 0; // e tem de bater com o tema no título
             })
             .map(({ _t, _desc, _lingua, ...v }) => ({ ...v, regional: !!p.soRegional || !!v.local, pesquisa: true }));
@@ -355,9 +355,9 @@ export async function agregar(cfg, agora = new Date()) {
   // Rubricas da DouroAlive: cada notícia pode entrar em várias (ou nenhuma)
   for (const n of finais) {
     if (n.categoria === "Ocorrências") continue;
-    const t = norm(`${n.titulo} ${n.resumo}`);
+    const t = norm(`${n.titulo} ${n.resumo}`), soTitulo = cfg.rubricasSoTitulo || [];
     n.rubricas = Object.entries(cfg.rubricas || {}).filter(([nome, termos]) =>
-      (nome === "Douro Vinhateiro" && n.categoria === "Turismo e vinho") || contar(t, termos) > 0).map(([nome]) => nome);
+      (nome === "Douro Vinhateiro" && n.categoria === "Turismo e vinho") || contar(soTitulo.includes(nome) ? norm(n.titulo) : t, termos) > 0).map(([nome]) => nome);
   }
   const noticias = finais.slice(0, cfg.maxNoticias ?? 120).map(({ _t, _r, regional, ...n }) => ({
     id: createHash("sha1").update(n.link).digest("hex").slice(0, 12), ...n,

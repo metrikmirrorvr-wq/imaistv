@@ -461,13 +461,11 @@
       "romaria*",
       "arraial",
       "mercado de natal",
-      "mostra",
       "magusto",
       "feira do fumeiro",
       "programa de natal",
       "teatro",
       "cinema",
-      "agenda",
       "festa de",
       "festas de",
       "desfile*",
@@ -629,7 +627,9 @@
         "evento*",
         "inaugura*",
         "animacao",
-        "natal"
+        "natal em",
+        "natal de",
+        "presepio*"
       ],
       "excluir": [
         "terreno*",
@@ -637,12 +637,18 @@
         "vende*",
         "imobiliari*",
         "shorts",
-        "short"
+        "short",
+        "sp",
+        "rj",
+        "motofest*",
+        "brasil",
+        "subsidio"
       ],
       "pesquisa": [
         "agenda cultural | eventos \"Vila Real\" | Douro | Bragança | Chaves",
         "feira | festival | \"mercado de natal\" Lamego | Régua | Mirandela | Sabrosa | Alijó"
-      ]
+      ],
+      "semNoticias": true
     },
     "Música e Tradições": {
       "_nota": "Bandas filarmónicas, ranchos folclóricos, gaiteiros, pauliteiros e festas da região. Pesquisa nos últimos 2 anos, 1 vez por dia.",
@@ -681,13 +687,17 @@
         "short",
         "acidente*",
         "morte",
-        "morre*"
+        "morre*",
+        "douro litoral",
+        "espinho",
+        "gondomar"
       ],
       "pesquisa": [
         "rancho folclórico Douro | \"Trás-os-Montes\" | \"Vila Real\" | Lamego",
         "pauliteiros | gaiteiros | \"zés pereiras\" | concertinas Miranda | Bragança | Mirandela | Chaves",
         "banda filarmónica | romaria | festa \"Vila Real\" | Régua | Lamego | Sabrosa | Alijó"
-      ]
+      ],
+      "semNoticias": true
     },
     "Jornal da Manhã": {
       "permitirOcorrencias": true,
@@ -732,12 +742,15 @@
         "gravidez"
       ],
       "pesquisa": [
-        "mulheres Douro | \"Trás-os-Montes\" | \"Vila Real\" | Bragança",
-        "saúde | beleza | moda | estética \"Vila Real\" | Chaves | Bragança | Lamego | Mirandela",
-        "bem-estar | nutrição | maternidade Douro | \"Trás-os-Montes\""
+        "saúde da mulher | menopausa | \"cancro da mama\" | gravidez Portugal",
+        "beleza | maquilhagem | moda | cabelo dicas Portugal",
+        "mulheres Douro | \"Trás-os-Montes\" | \"Vila Real\" | Bragança"
       ],
       "pesquisaDias": 120,
-      "horasEntrePesquisas": 12
+      "horasEntrePesquisas": 12,
+      "semCompletar": true,
+      "aceitarNacional": true,
+      "_nota": "Aceita vídeos nacionais (pt-PT) com o tema no título, porque há muito poucos vídeos regionais sobre estes temas. Sem completar com notícias gerais."
     },
     "Kuala": {
       "soCanais": true,
@@ -852,5 +865,8 @@
       "pesquisa": "festas eventos noite Norte Portugal"
     }
   },
-  "_notaNoticiarios": "Noticiário de hora a hora (aos :02, alterna nacional e regional). Nacional: canais com \"noticiario\": \"nacional\". Regional: vídeos de qualquer canal que falem de um concelho da região, mais pesquisas no YouTube (renovadas de 2 em 2 horas)."
+  "_notaNoticiarios": "Noticiário de hora a hora (aos :02, alterna nacional e regional). Nacional: canais com \"noticiario\": \"nacional\". Regional: vídeos de qualquer canal que falem de um concelho da região, mais pesquisas no YouTube (renovadas de 2 em 2 horas).",
+  "rubricasSoTitulo": [
+    "Agenda do Douro"
+  ]
 }
