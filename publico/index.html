@@ -146,6 +146,11 @@ section{padding-block:16px 36px}
 .kicker{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
 
 .rubricas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.agenda{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.agenda li{background:var(--surface);border:1px solid var(--line);border-left:4px solid #c9a24a;border-radius:10px;padding:12px 14px}
+.agenda a{color:inherit;text-decoration:none;font-weight:600;line-height:1.3;display:block}
+.agenda a:hover{text-decoration:underline}
+.agenda small{display:block;margin-top:6px;font:500 11px var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 .rub{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .rub h3{font-size:19px;letter-spacing:-.01em}
 .rub p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
@@ -254,6 +259,7 @@ section{padding-block:16px 36px}
       <a class="on" href="#">Em direto</a>
       <a href="#noticias">Notícias</a>
       <a href="#grelha">Programação</a>
+      <a href="#agenda">Agenda</a>
       <a href="#rubricas">Rubricas</a>
       <a href="#videoteca">Videoteca</a>
       <a href="#anunciar">Anunciar</a>
@@ -296,6 +302,13 @@ section{padding-block:16px 36px}
       <div class="news" id="news"></div>
       <div class="more"><button class="btn ghost" id="news-more" type="button">Mais notícias</button></div>
       <p class="credit">As notícias são recolhidas automaticamente de jornais regionais e do Google Notícias. Mostramos o título e um resumo curto; cada notícia abre no site do jornal que a publicou.</p>
+    </div>
+  </section>
+
+  <section id="agenda" hidden>
+    <div class="wrap">
+      <div class="sec-head"><div><div class="kicker">Feiras, festas e concertos</div><h2>Agenda da semana</h2><p>O que vai acontecer no Douro e em Trás-os-Montes, a partir das notícias dos jornais da região.</p></div></div>
+      <ul class="agenda" id="agenda-lista"></ul>
     </div>
   </section>
 
@@ -348,6 +361,7 @@ section{padding-block:16px 36px}
 const GRELHAS={
   semana:[
     ["07:00","Jornal da Manhã","Notícias do Douro, trânsito e tempo"],
+    ["08:30","Agenda do Douro","Feiras, festas, concertos e exposições da semana"],
     ["09:00","Mulher","Beleza, moda e saúde"],
     ["10:30","Kuala","Programação infantil"],
     ["12:00","Rádio à Vista","Rádio local filmada em direto"],
@@ -356,7 +370,8 @@ const GRELHAS={
     ["15:00","Douro Vinhateiro","Vinho, paisagens e experiências no Douro"],
     ["16:00","Realeza","As figuras da região no dia a dia"],
     ["17:00","Desporto +","Notícias e jogos da região"],
-    ["18:30","MP3","Música, concertos e microfone aberto"],
+    ["18:00","MP3","Música, concertos e microfone aberto"],
+    ["19:00","Música e Tradições","Bandas, ranchos folclóricos e festas da região"],
     ["20:00","Jornal da Noite","Informação e entrevistas"],
     ["21:00","Douro em Documentário","Documentários longos sobre o Douro"],
     ["22:30","Nós por Lá","Gente do Douro pelo mundo"],
@@ -364,14 +379,16 @@ const GRELHAS={
   ],
   fimDeSemana:[
     ["07:00","Jornal da Manhã","O resumo da semana no Douro"],
-    ["08:30","Kuala","Programação infantil"],
+    ["08:30","Agenda do Douro","O que fazer este fim de semana na região"],
+    ["09:00","Kuala","Programação infantil"],
     ["10:00","Escapadinha","Um fim de semana no Douro"],
     ["11:30","Douro Vinhateiro","Vinho, paisagens e experiências no Douro"],
     ["13:00","Mulher","Beleza, moda e saúde"],
     ["14:00","Desporto +","Os jogos do fim de semana"],
-    ["16:00","Nós por Lá","Gente do Douro pelo mundo"],
-    ["17:00","Realeza","As figuras da região no dia a dia"],
+    ["16:00","Música e Tradições","Bandas, ranchos folclóricos e festas da região"],
+    ["17:00","Nós por Lá","Gente do Douro pelo mundo"],
     ["18:00","MP3","Música, concertos e microfone aberto"],
+    ["19:00","Realeza","As figuras da região no dia a dia"],
     ["20:00","Douro em Documentário","Documentários longos sobre o Douro"],
     ["22:00","Fora de Horas","A noite na região"],
   ],
@@ -490,6 +507,8 @@ const RUB=[
   ["Nós por Lá","Pessoas da região reconhecidas além-fronteiras.","Comunidade"],
   ["Mulher","Conselhos de beleza, moda e saúde.","Estilo"],
   ["MP3","Música, concertos, novidades e microfone aberto.","Música"],
+  ["Música e Tradições","Bandas filarmónicas, ranchos folclóricos, gaiteiros e as festas da região.","Tradições"],
+  ["Agenda do Douro","Feiras, festas, concertos e exposições da semana no Douro.","Agenda"],
   ["Fama","Um palco para quem quer mostrar o seu talento.","Talentos"],
   ["Rádio à Vista","Programas de rádio da região filmados em direto.","Direto"],
   ["Vox Pop","A rua responde às perguntas da semana.","Opinião"],
@@ -506,6 +525,16 @@ function desenharRubricas(){
 }
 document.getElementById("rub").addEventListener("click",ev=>{const b=ev.target.closest(".rub-ver");if(b&&window.__filtrarRubrica)window.__filtrarRubrica(b.dataset.r)});
 desenharRubricas();window.addEventListener("noticias",desenharRubricas);
+// Agenda da semana: notícias marcadas com a rubrica "Agenda do Douro" nos últimos 10 dias (sem ocorrências)
+function desenharAgenda(){
+  const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ok=u=>/^https?:\/\//i.test(u||"")?u:"#";
+  const lim=Date.now()-10*864e5;
+  const ns=((window.__noticias?.noticias)||[]).filter(n=>n.rubricas?.includes("Agenda do Douro")&&n.categoria!=="Ocorrências"&&Date.parse(n.data)>=lim).slice(0,8);
+  const sec=document.getElementById("agenda");sec.hidden=!ns.length;
+  document.getElementById("agenda-lista").innerHTML=ns.map(n=>`<li><a href="${e(ok(n.link))}" target="_blank" rel="noopener nofollow">${e(n.titulo)}</a><small>${n.local?e(n.local)+" · ":""}${e(n.fonte)}</small></li>`).join("");
+}
+desenharAgenda();window.addEventListener("noticias",desenharAgenda);
 
 const VOD=[
   ["Douro Vinhateiro: um dia de barco entre a Régua e o Pinhão","Turismo","21 min","hoje",["#4a1d5e","#f9b233"]],
@@ -521,7 +550,7 @@ const VOD=[
 const cats=["Tudo",...new Set(VOD.map(v=>v[1]))];let sel="Tudo";
 // Videoteca: com dados do agregador, mostra 1 vídeo real de cada programa (imagem do próprio vídeo; ao clicar toca no ecrã).
 // Sem dados, mostra os exemplos acima.
-const AREA={"Douro Vinhateiro":"Turismo","Escapadinha":"Turismo","No Limite":"Turismo","Jornal da Manhã":"Informação","Jornal +":"Informação","Jornal da Noite":"Informação","Noticiário regional":"Informação","Douro Património da Humanidade":"Turismo","Douro em Documentário":"Turismo","Realeza":"Entretenimento","Nós por Lá":"Entretenimento","Fora de Horas":"Entretenimento","Desporto +":"Desporto","MP3":"Cultura","Rádio à Vista":"Cultura","Kuala":"Infantil","Mulher":"Estilo"};
+const AREA={"Douro Vinhateiro":"Turismo","Escapadinha":"Turismo","No Limite":"Turismo","Jornal da Manhã":"Informação","Jornal +":"Informação","Jornal da Noite":"Informação","Noticiário regional":"Informação","Douro Património da Humanidade":"Turismo","Douro em Documentário":"Turismo","Música e Tradições":"Cultura","Agenda do Douro":"Cultura","Realeza":"Entretenimento","Nós por Lá":"Entretenimento","Fora de Horas":"Entretenimento","Desporto +":"Desporto","MP3":"Cultura","Rádio à Vista":"Cultura","Kuala":"Infantil","Mulher":"Estilo"};
 function vodReal(){
   const pr=window.__noticias?.programas;if(!pr)return null;
   const vistos=new Set(),out=[];

@@ -35,6 +35,14 @@ Todas as horas, logo a seguir ao noticiário (das hh:12 às hh:27), passam 15 mi
 
 Em `publico/index.html`, `GRELHAS.semana` (segunda a sexta) e `GRELHAS.fimDeSemana` (sábado e domingo), divididas em partes do dia (`PARTES`): de manhã notícias e agenda, à tarde turismo e cultura, à noite informação e documentários. Ao fim de semana há menos informação (sem Jornal + nem Jornal da Noite) e mais turismo, vinho e documentários. A grelha de um dia vai das 07h às 07h: a madrugada de sábado ainda é a grelha de sexta. "Douro em Documentário" usa a pesquisa do YouTube só com vídeos longos (`"duracao": "long"`, mais de 20 minutos).
 
+## Música e Tradições, Agenda do Douro e Mulher
+
+- **Música e Tradições** (programa e rubrica): bandas filarmónicas, ranchos folclóricos, gaiteiros, pauliteiros e festas. Pesquisa nos últimos 2 anos, 1 vez por dia.
+- **Agenda do Douro** (programa às 08:30 e secção "Agenda da semana" no site): as notícias com feiras, festas, festivais, concertos e exposições (palavras em `rubricas["Agenda do Douro"]`) dos últimos 10 dias, mais vídeos de eventos da região.
+- **Mulher**: 3 pesquisas (saúde, beleza e moda, e mulheres da região), últimos 4 meses, de 12 em 12 horas. Aceita vídeos nacionais em português de Portugal com o tema no título (`aceitarNacional`), porque quase não há vídeos regionais, e já não completa com notícias gerais.
+- Se a API do YouTube falhar (por exemplo, quota esgotada), cada programa mantém os vídeos da pesquisa anterior.
+- Quota da API do YouTube: cerca de 7 500 pontos por dia em 10 000 (`horasEntrePesquisas` passou a 8 horas).
+
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
 As palavras-chave de cada tema estão no topo de `agregador.mjs` (secção "categorias").

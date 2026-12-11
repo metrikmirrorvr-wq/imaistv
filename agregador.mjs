@@ -221,10 +221,13 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
     }).filter((v) => (p.permitirOcorrencias || contar(norm(v.titulo), SENSIVEIS) === 0) && !(p.excluir && contar(norm(v.titulo), p.excluir) > 0));
     // Pesquisa no YouTube (só com chave de API): renova cada programa no máximo a cada N horas
     let pesquisados = [], pesquisadoEm = null;
-    if (chave && p.pesquisa && !erroApi) {
+    if (chave && p.pesquisa) {
       const ant = antes[nome];
-      if (ant?.pesquisadoEm && ant.versao === VERSAO_PESQUISA && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5) {
-        pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm;
+      const valido = ant?.pesquisadoEm && ant.versao === VERSAO_PESQUISA;
+      // se a API falhar (quota esgotada, etc.), mantém os resultados anteriores em vez de ficar sem vídeos
+      const reaproveitar = () => { if (valido) { pesquisados = (ant.videos || []).filter((v) => v.pesquisa); pesquisadoEm = ant.pesquisadoEm; } };
+      if (erroApi || (valido && agora - Date.parse(ant.pesquisadoEm) < (p.horasEntrePesquisas ?? cfg.horasEntrePesquisas ?? 6) * 36e5)) {
+        reaproveitar();
       } else {
         try {
           const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
@@ -246,12 +249,12 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
               if (p.excluir && contar(norm(v.titulo), p.excluir) > 0) return false; // palavras proibidas só neste programa
               if (p.soRegional) return !!v.local; // regional: tem de falar de um concelho da região
               // Nos outros programas a pesquisa só acrescenta vídeos da região (o resto vinha com muito ruído: Brasil, música gerada, etc.)
-              if (!v.local) return false;
+              if (!v.local && !p.aceitarNacional) return false;
               return !termos.length || contar(norm(v.titulo), termos) > 0; // e tem de bater com o tema no título
             })
             .map(({ _t, _desc, _lingua, ...v }) => ({ ...v, regional: !!p.soRegional || !!v.local, pesquisa: true }));
           pesquisadoEm = agora.toISOString(); pesquisas++;
-        } catch (e) { erroApi = String(e.message || e); }
+        } catch (e) { erroApi = String(e.message || e); reaproveitar(); }
       }
     }
     const vistos = new Set();
@@ -355,9 +358,9 @@ export async function agregar(cfg, agora = new Date()) {
   // Rubricas da DouroAlive: cada notícia pode entrar em várias (ou nenhuma)
   for (const n of finais) {
     if (n.categoria === "Ocorrências") continue;
-    const t = norm(`${n.titulo} ${n.resumo}`);
+    const t = norm(`${n.titulo} ${n.resumo}`), soTitulo = cfg.rubricasSoTitulo || [];
     n.rubricas = Object.entries(cfg.rubricas || {}).filter(([nome, termos]) =>
-      (nome === "Douro Vinhateiro" && n.categoria === "Turismo e vinho") || contar(t, termos) > 0).map(([nome]) => nome);
+      (nome === "Douro Vinhateiro" && n.categoria === "Turismo e vinho") || contar(soTitulo.includes(nome) ? norm(n.titulo) : t, termos) > 0).map(([nome]) => nome);
   }
   const noticias = finais.slice(0, cfg.maxNoticias ?? 120).map(({ _t, _r, regional, ...n }) => ({
     id: createHash("sha1").update(n.link).digest("hex").slice(0, 12), ...n,
