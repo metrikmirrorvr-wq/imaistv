@@ -158,11 +158,11 @@ function intercalar(regionais, nacionais) {
 const VERSAO_PESQUISA = 3; // mudar quando as regras de filtragem mudam, para não reaproveitar resultados antigos
 // Sinais de conteúdo brasileiro (a pesquisa do YouTube mistura muito Brasil, mesmo pedindo Portugal)
 const BRASIL = ["brasil", "brasileir*", "lula", "bolsonaro", "stf", "sbt", "globo", "record tv", "r$", "sao paulo", "rio de janeiro", "minas gerais", "bahia", "nordeste", "uol", "cbn", "band"];
-async function pesquisarYoutube(chave, consulta, agora) {
+async function pesquisarYoutube(chave, consulta, agora, dias = 10) {
   const p = new URLSearchParams({
     part: "snippet", type: "video", q: consulta, maxResults: "25", regionCode: "PT", relevanceLanguage: "pt",
     safeSearch: "strict", videoEmbeddable: "true", order: "relevance",
-    publishedAfter: new Date(agora.getTime() - 10 * 864e5).toISOString(), key: chave,
+    publishedAfter: new Date(agora.getTime() - dias * 864e5).toISOString(), key: chave,
   });
   const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${p}`);
   if (!r.ok) throw new Error(`YouTube API HTTP ${r.status}`);
@@ -213,6 +213,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
       if (p.soNoticiario) return v._noticiario === p.soNoticiario && !ehRegional(v); // noticiário nacional: só canais de notícias
       if (p.soRegional) return ehRegional(v); // noticiário regional: tudo o que é da região, de qualquer canal
       if (p.soCanais) return v._programas?.includes(nome);
+      if (p.semNoticias && !v._programas) return false; // divulgação: sem as notícias do dia, só canais do programa e pesquisa
       if (v._programas?.includes(nome)) return true;
       if (!termos.length) return !v._programas; // jornais: todas as notícias em vídeo
       return contar(norm(v.titulo), termos) > 0; // só o título: as descrições trazem texto genérico do canal
@@ -226,7 +227,7 @@ export async function videosPorPrograma(cfg, todos, agora, estado = []) {
       } else {
         try {
           const consultas = Array.isArray(p.pesquisa) ? p.pesquisa : [p.pesquisa];
-          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora)))).flat()
+          pesquisados = (await Promise.all(consultas.map((q) => pesquisarYoutube(chave, q, agora, p.pesquisaDias ?? 10)))).flat()
             .map((v) => {
               const t = norm(`${v.titulo} ${v._desc}`);
               // com maiúscula, para "Chaves" (cidade) não apanhar "chaves" (do carro)

@@ -475,6 +475,33 @@
         "notícias Chaves | Bragança | \"Trás-os-Montes\" | Mirandela"
       ]
     },
+    "Douro Património da Humanidade": {
+      "_nota": "Bloco de 15 min todas as horas, a seguir ao noticiário. Vídeos de divulgação (não precisam de ser recentes): pesquisa nos últimos 5 anos, renovada 1 vez por dia.",
+      "semNoticias": true,
+      "semCompletar": true,
+      "pesquisaDias": 1825,
+      "horasEntrePesquisas": 24,
+      "termos": [
+        "douro",
+        "vinhateiro",
+        "patrimonio",
+        "unesco",
+        "socalco*",
+        "pinhao",
+        "coa",
+        "vindima*",
+        "miradouro*",
+        "cruzeiro*",
+        "rabelo*",
+        "comboio historico",
+        "quinta*"
+      ],
+      "pesquisa": [
+        "\"Alto Douro Vinhateiro\" património mundial",
+        "Douro paisagem socalcos | Pinhão | \"Vale do Douro\" | rabelo",
+        "\"Vale do Côa\" | \"Foz Côa\" gravuras património"
+      ]
+    },
     "Jornal da Manhã": {
       "permitirOcorrencias": true,
       "pesquisa": "notícias Trás-os-Montes Douro"
