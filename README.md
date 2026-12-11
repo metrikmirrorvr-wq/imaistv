@@ -27,6 +27,10 @@ O programa que está a dar na grelha **Hoje na DouroAlive** mostra vídeos de no
 A cada hora, aos :02 (8h02, 9h02…), entra na grelha um **noticiário** de 10 minutos, a alternar: horas ímpares **nacional** (RTP Notícias, SIC Notícias, Observador, Euronews), horas pares **regional** (vídeos que falam de um concelho da região, de qualquer canal, mais pesquisas no YouTube). Depois o programa continua. A duração está em `NOTICIARIO_MIN` no `publico/index.html`.
 A pesquisa no YouTube só aceita vídeos em português de Portugal que falem de um concelho da região (a pesquisa geral trazia muito conteúdo brasileiro e de outras línguas).
 
+## Douro Património da Humanidade
+
+Todas as horas, logo a seguir ao noticiário (das hh:12 às hh:27), passam 15 minutos de vídeos de divulgação do Douro. Os vídeos vêm da pesquisa no YouTube (programa "Douro Património da Humanidade" em `programasVideo`): não precisam de ser recentes (últimos 5 anos, `pesquisaDias`), a pesquisa renova-se uma vez por dia e ficam de fora as notícias do dia (`semNoticias`) e títulos com palavras de `excluir` (imobiliário, shorts). A duração está em `DPH_MIN` no `publico/index.html`.
+
 ## Temas
 Ocorrências · Desporto · Turismo e vinho · Cultura · Economia · Poder local · Sociedade.
 As palavras-chave de cada tema estão no topo de `agregador.mjs` (secção "categorias").
@@ -44,4 +48,5 @@ Precisa de Node 18 ou mais recente.
 
 ## Atualização automática
 - **GitHub (grátis):** `.github/workflows/noticias.yml` corre aos :02 e aos :32 de cada hora e publica `publico/` no GitHub Pages. Depois aponta-se `o domínio do canal` para lá.
+- **Relógio:** o `schedule` do GitHub falhava muito (chegou a passar 12 h sem atualizar). `.github/workflows/relogio.yml` fica ligado ~5h45, lança `noticias.yml` aos :02 e :32 e no fim lança-se a si próprio. Para o parar: Actions > Relógio > Disable workflow. Se a cadeia parar, o cron de 3 em 3 horas volta a ligá-lo.
 - **Railway (pago, ~5 USD/mês):** um serviço com cron `*/30 * * * *` a correr `node agregador.mjs` e a servir `publico/`.

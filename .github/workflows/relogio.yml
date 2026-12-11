@@ -1,0 +1,44 @@
+# Relógio: o "schedule" do GitHub falha muito neste repositório (houve 12 h sem corridas).
+# Este trabalho fica ligado até ~5h50 e lança a atualização das notícias (noticias.yml)
+# aos :02 e aos :32 de cada hora. No fim, lança-se a si próprio para continuar.
+# O cron abaixo só serve para o religar se a cadeia parar.
+name: Relógio
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/relogio.yml"]
+permissions:
+  actions: write
+  contents: read
+concurrency: { group: relogio, cancel-in-progress: false }
+jobs:
+  relogio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - name: Lançar a atualização aos :02 e :32
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.event.repository.default_branch }}
+          DURACAO_MIN: ${{ vars.RELOGIO_MIN || '345' }}
+        run: |
+          fim=$(( $(date +%s) + DURACAO_MIN * 60 ))
+          while :; do
+            agora=$(date +%s); m=$(( (agora / 60) % 30 ))
+            # segundos até ao próximo minuto 2 ou 32
+            espera=$(( ((2 - m + 30) % 30) * 60 - agora % 60 ))
+            [ "$espera" -le 0 ] && espera=$(( espera + 1800 ))
+            [ $(( agora + espera )) -gt "$fim" ] && break
+            sleep "$espera"
+            gh api -X POST "repos/$REPO/actions/workflows/noticias.yml/dispatches" -f ref="$REF" \
+              && echo "$(date -u +%H:%M) atualização lançada" || echo "falhou o lançamento"
+          done
+      - name: Continuar a cadeia
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/relogio.yml/dispatches" -f ref="${{ github.event.repository.default_branch }}"
