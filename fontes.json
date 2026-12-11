@@ -451,6 +451,48 @@
     "Rádio à Vista": [
       "radio",
       "universidade fm"
+    ],
+    "Agenda do Douro": [
+      "feira*",
+      "festival*",
+      "concerto*",
+      "exposic*",
+      "espetaculo*",
+      "romaria*",
+      "arraial",
+      "mercado de natal",
+      "mostra",
+      "magusto",
+      "feira do fumeiro",
+      "programa de natal",
+      "teatro",
+      "cinema",
+      "agenda",
+      "festa de",
+      "festas de",
+      "desfile*",
+      "atividades de natal",
+      "animacao de natal",
+      "recital"
+    ],
+    "Música e Tradições": [
+      "rancho*",
+      "folclor*",
+      "filarmonica",
+      "gaiteiro*",
+      "pauliteiros",
+      "romaria*",
+      "tradic*",
+      "cantares",
+      "musica tradicional",
+      "bombos",
+      "zes pereiras",
+      "concertina*",
+      "desfolhada",
+      "tradicoes",
+      "tradicional",
+      "artesanato",
+      "croche"
     ]
   },
   "siteUrl": "https://metrikmirrorvr-wq.github.io/imaistv/",
@@ -458,7 +500,7 @@
   "maxVideosPorPrograma": 12,
   "minVideosPorPrograma": 4,
   "maxIdadeVideosProgramaDias": 10,
-  "horasEntrePesquisas": 6,
+  "horasEntrePesquisas": 8,
   "programasVideo": {
     "Noticiário nacional": {
       "soNoticiario": "nacional",
@@ -562,6 +604,91 @@
         "Douro reportagem vinho história | \"rio Douro\" documentário | \"Trás-os-Montes\" documentário"
       ]
     },
+    "Agenda do Douro": {
+      "_nota": "Feiras, festas, festivais, concertos e exposições na região. Pesquisa nos últimos 30 dias, de 12 em 12 horas.",
+      "semCompletar": true,
+      "pesquisaDias": 30,
+      "horasEntrePesquisas": 12,
+      "termos": [
+        "feira*",
+        "festa*",
+        "festival*",
+        "concerto*",
+        "exposic*",
+        "espetaculo*",
+        "romaria*",
+        "arraial",
+        "mercado de natal",
+        "mostra",
+        "magusto",
+        "fumeiro",
+        "programa de natal",
+        "teatro",
+        "cinema",
+        "agenda",
+        "evento*",
+        "inaugura*",
+        "animacao",
+        "natal"
+      ],
+      "excluir": [
+        "terreno*",
+        "venda",
+        "vende*",
+        "imobiliari*",
+        "shorts",
+        "short"
+      ],
+      "pesquisa": [
+        "agenda cultural | eventos \"Vila Real\" | Douro | Bragança | Chaves",
+        "feira | festival | \"mercado de natal\" Lamego | Régua | Mirandela | Sabrosa | Alijó"
+      ]
+    },
+    "Música e Tradições": {
+      "_nota": "Bandas filarmónicas, ranchos folclóricos, gaiteiros, pauliteiros e festas da região. Pesquisa nos últimos 2 anos, 1 vez por dia.",
+      "semCompletar": true,
+      "pesquisaDias": 730,
+      "horasEntrePesquisas": 24,
+      "termos": [
+        "rancho*",
+        "folclor*",
+        "filarmonica",
+        "banda",
+        "gaiteiro*",
+        "gaita*",
+        "pauliteiros",
+        "romaria*",
+        "tradic*",
+        "cantares",
+        "musica tradicional",
+        "bombos",
+        "zes pereiras",
+        "concertina*",
+        "festa*",
+        "arraial",
+        "procissao",
+        "desfolhada",
+        "cantar*",
+        "coro",
+        "fado"
+      ],
+      "excluir": [
+        "terreno*",
+        "venda",
+        "vende*",
+        "imobiliari*",
+        "shorts",
+        "short",
+        "acidente*",
+        "morte",
+        "morre*"
+      ],
+      "pesquisa": [
+        "rancho folclórico Douro | \"Trás-os-Montes\" | \"Vila Real\" | Lamego",
+        "pauliteiros | gaiteiros | \"zés pereiras\" | concertinas Miranda | Bragança | Mirandela | Chaves",
+        "banda filarmónica | romaria | festa \"Vila Real\" | Régua | Lamego | Sabrosa | Alijó"
+      ]
+    },
     "Jornal da Manhã": {
       "permitirOcorrencias": true,
       "pesquisa": "notícias Trás-os-Montes Douro"
@@ -592,9 +719,25 @@
         "desfile*",
         "estilista*",
         "modelo*",
-        "roupa"
+        "roupa",
+        "mulheres",
+        "empreendedora*",
+        "artesa*",
+        "bem-estar",
+        "beleza",
+        "moda",
+        "estetica",
+        "nutric*",
+        "maternidade",
+        "gravidez"
       ],
-      "pesquisa": "saúde beleza moda mulher Portugal"
+      "pesquisa": [
+        "mulheres Douro | \"Trás-os-Montes\" | \"Vila Real\" | Bragança",
+        "saúde | beleza | moda | estética \"Vila Real\" | Chaves | Bragança | Lamego | Mirandela",
+        "bem-estar | nutrição | maternidade Douro | \"Trás-os-Montes\""
+      ],
+      "pesquisaDias": 120,
+      "horasEntrePesquisas": 12
     },
     "Kuala": {
       "soCanais": true,
