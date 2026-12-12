@@ -20,6 +20,7 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const SAIDA = opt("--saida", join(AQUI, "publico", "noticias.json"));
 const FIXTURES = opt("--fixtures", null);
+const ANTERIOR = opt("--anterior", null);
 const CONFIG = opt("--config", join(AQUI, "fontes.json"));
 
 const UA = "Mozilla/5.0 (compatible; DouroAlive-agregador/0.2)";
@@ -180,11 +181,18 @@ async function pesquisarYoutube(chave, consulta, agora, dias = 10, duracao = "")
     data: x.snippet.publishedAt, _desc: limparHtml(x.snippet.description || ""), _lingua: lingua[x.id.videoId] || "",
   }));
 }
-async function anteriores(cfg) { // resultados de pesquisas anteriores (poupa a quota diária da API do YouTube)
-  if (FIXTURES || !cfg.siteUrl) return {};
-  try { const r = await fetch(new URL("noticias.json", cfg.siteUrl), { headers: { "User-Agent": UA } }); return r.ok ? (await r.json()).programas || {} : {}; }
-  catch { return {}; }
+// O noticias.json que está no site: serve para reaproveitar pesquisas (poupa a quota da API do YouTube)
+// e para manter os vídeos de um canal quando o feed dele falha (o YouTube às vezes responde 503 durante horas)
+let _anterior = null;
+async function anterior(cfg) {
+  if (_anterior) return _anterior;
+  if (ANTERIOR) return (_anterior = JSON.parse(await readFile(ANTERIOR, "utf8"))); // testes: --anterior ficheiro.json
+  if (FIXTURES || !cfg.siteUrl) return (_anterior = {});
+  try { const r = await fetch(new URL("noticias.json", cfg.siteUrl), { headers: { "User-Agent": UA } }); _anterior = r.ok ? await r.json() : {}; }
+  catch { _anterior = {}; }
+  return _anterior;
 }
+async function anteriores(cfg) { return (await anterior(cfg)).programas || {}; }
 export async function videosPorPrograma(cfg, todos, agora, estado = []) {
   const progs = cfg.programasVideo || {};
   const regiao = cfg.regiao || [];
@@ -286,9 +294,24 @@ export async function agregar(cfg, agora = new Date()) {
   const ativas = cfg.fontes.filter((f) => f.ativa !== false);
   const resultados = await Promise.allSettled(ativas.map(async (f) => lerFeed(await obter(urlDaFonte(f), `${f.id}.xml`))));
 
+  const prev = await anterior(cfg);
   resultados.forEach((r, k) => {
     const f = ativas[k];
-    if (r.status === "rejected") { estado.push({ id: f.id, nome: f.nome, ok: false, erro: String(r.reason?.message || r.reason) }); return; }
+    if (r.status === "rejected") {
+      const erro = String(r.reason?.message || r.reason);
+      if (f.tipo === "youtube") { // mantém os vídeos que este canal tinha na última atualização
+        const doCanal = [...(prev.videos || []), ...Object.values(prev.programas || {}).flatMap((p) => p.videos || [])]
+          .filter((v, i, a) => v.canal === f.nome && !v.pesquisa && !v.geral && a.findIndex((w) => w.id === v.id) === i)
+          .filter((v) => Date.parse(v.data) >= agora.getTime() - (f.programas ? cfg.maxIdadeVideosTematicosDias ?? 60 : cfg.maxIdadeVideosDias ?? 30) * 864e5);
+        for (const { geral, pesquisa, ...v } of doCanal) {
+          todosVideos.push({ ...v, regional: !!f.regional, _desc: "", _programas: f.programas || null, _noticiario: f.noticiario || "" });
+          if (!f.programas) videos.push({ ...v, regional: !!f.regional });
+        }
+        estado.push({ id: f.id, nome: f.nome, ok: false, erro, ...(doCanal.length ? { mantidos: doCanal.length } : {}) });
+        return;
+      }
+      estado.push({ id: f.id, nome: f.nome, ok: false, erro }); return;
+    }
     let aceites = 0;
     if (f.tipo === "youtube") { // vídeos vão para o ecrã "Em direto" e para os programas da grelha, não para a lista de notícias
       const limiteV = agora.getTime() - (f.programas ? cfg.maxIdadeVideosTematicosDias ?? 60 : cfg.maxIdadeVideosDias ?? 30) * 864e5;
@@ -382,7 +405,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const out = await agregar(cfg, agoraArg ? new Date(agoraArg) : new Date());
   await mkdir(dirname(SAIDA), { recursive: true });
   await writeFile(SAIDA, JSON.stringify(out, null, 1));
-  for (const f of out.fontes) console.log(f.ok ? `✓ ${f.nome}: ${f.aceites}/${f.recebidas}` : `✗ ${f.nome}: ${f.erro}`);
+  for (const f of out.fontes) console.log(f.ok ? `✓ ${f.nome}: ${f.aceites}/${f.recebidas}` : `✗ ${f.nome}: ${f.erro}${f.mantidos ? ` (mantidos ${f.mantidos} vídeos anteriores)` : ""}`);
   console.log(`→ ${out.total} notícias e ${out.videos.length} vídeos em ${SAIDA}`, out.porCategoria);
   if (out.fontes.every((f) => !f.ok)) process.exit(1);
 }
