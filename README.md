@@ -41,6 +41,7 @@ Em `publico/index.html`, `GRELHAS.semana` (segunda a sexta) e `GRELHAS.fimDeSema
 - **Agenda do Douro** (programa às 08:30 e secção "Agenda da semana" no site): as notícias com feiras, festas, festivais, concertos e exposições (palavras em `rubricas["Agenda do Douro"]`) dos últimos 10 dias, mais vídeos de eventos da região.
 - **Mulher**: 3 pesquisas (saúde, beleza e moda, e mulheres da região), últimos 4 meses, de 12 em 12 horas. Aceita vídeos nacionais em português de Portugal com o tema no título (`aceitarNacional`), porque quase não há vídeos regionais, e já não completa com notícias gerais.
 - Se a API do YouTube falhar (por exemplo, quota esgotada), cada programa mantém os vídeos da pesquisa anterior.
+- Se o feed de um canal do YouTube falhar (o YouTube às vezes responde 503 durante horas), mantêm-se os vídeos que esse canal tinha na última atualização do site. Para testar: `node agregador.mjs --fixtures fixtures --anterior noticias-antigo.json`.
 - Quota da API do YouTube: cerca de 7 500 pontos por dia em 10 000 (`horasEntrePesquisas` passou a 8 horas).
 
 ## Temas
